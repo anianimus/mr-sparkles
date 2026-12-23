@@ -19,7 +19,7 @@ In the repository's *Settings → Pages*, set *Source* to **GitHub Actions** onc
 
 ## The website
 
-**https://anianimus.github.io/mr-sparkles/walk/** is the page for ads (ADR 0036): scrolling walks Mr Sparkles down a few blocks of the demo city, and three lit streets say what the app does.
+**https://anianimus.github.io/mr-sparkles/walk/** is the page for ads (ADR 0036): scrolling walks Mr Sparkles down a few blocks of the demo city, and two lit streets say what the app does.
 Run `npm run dev` and open **http://localhost:5173/walk/**.
 
 - The words and the store buttons are in `walk/index.html`; the streets he walks and what they say are in `src/site/route.ts`, and `src/site/walk.ts` draws them.

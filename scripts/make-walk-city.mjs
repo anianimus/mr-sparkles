@@ -13,7 +13,7 @@ const { lonLatToTile, metresPerDegree } = await load('./src/geo/geo.ts');
 
 const ORIGIN = [-74.0051, 40.7349];
 /** What the page can show around its walk on a wide screen, metres: west, north, east, south. */
-const BOX = [-760, -820, 760, 560];
+const BOX = [-760, -820, 760, 440];
 /** Sheds smaller than this (m²) only add weight. */
 const MIN_HOUSE = 25;
 const Z = 14;

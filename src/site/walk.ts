@@ -8,7 +8,7 @@ import { START, WALK } from './route';
 
 /**
  * The website (ADR 0036): the page is one walk. Scrolling walks Mr Sparkles down a few blocks of the
- * demo city; streets and houses light as he passes, and three of the streets say what the app does.
+ * demo city; streets and houses light as he passes, and two of the streets say what the app does.
  * Everything is one 2D canvas behind the page, drawn from city.json: no MapLibre and no requests.
  * The headline, the store buttons and the CSS are in walk/index.html, which paints first.
  */
