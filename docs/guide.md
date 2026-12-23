@@ -14,7 +14,7 @@ The demo keeps its own records, apart from real walks, and keeps the screen on w
 Real walks recorded in a browser before it became the demo stay in that browser's storage, and the app no longer shows them.
 In the demo, `__sparkles.look(90)` in the console turns the beam east as a compass would, and `look(null)` turns it back to the way you walk.
 
-Every push to `main` builds the app and deploys it to **https://annvaskovska.github.io/walking-game/** as the public demo (`.github/workflows/pages.yml`).
+Every push to `main` builds the app and deploys it to **https://anianimus.github.io/mr-sparkles/** as the public demo (`.github/workflows/pages.yml`).
 In the repository's *Settings → Pages*, set *Source* to **GitHub Actions** once.
 
 ## The iPhone app
