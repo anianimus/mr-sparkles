@@ -49,21 +49,27 @@ Never write the phrase "for good" in this repository: not in the app, the websit
 Say what happens instead: a street you walk lights up and stays lit.
 Only this rule and its record, [ADR 0037](docs/adr/0037-one-phrase-is-never-written-here.md), name it; the records before it are history and keep their text.
 
+The name is always "Mr. Sparkles", with the dot.
+`docs/brief.md` is the owner's product brief: read it before you write or change a text that a walker or a visitor reads, and keep to its facts, its tone and its lists of words to use and to avoid.
+Ask the owner for a fact that the brief does not have ([ADR 0038](docs/adr/0038-the-copy-follows-one-brief.md)).
+
 ## Decisions
 
-`docs/adr/` records why Mr Sparkles is built the way it is, one decision per file, listed in `docs/adr/README.md`.
+`docs/adr/` records why Mr. Sparkles is built the way it is, one decision per file, listed in `docs/adr/README.md`.
 Development is ADR-driven: read the records for the area before you change it, and decide in a record before you build.
 A change that makes or reverses a decision carries its ADR, written with the `adr` skill, in the same pull request.
 Features and fixes inside an existing decision need no ADR.
 
 ## Product
 
-Mr Sparkles is a walking motivator: the city starts in fog, and every street you walk lights up in one of four moon tints, with its houses and its name, and stays lit (ADR 0019).
+Mr. Sparkles is a free iOS walking app where a little character with a flashlight lights up your city, one street at a time, as you walk it.
+It is preparing for launch, and `docs/brief.md` says who it is for.
+The city starts in fog, and every street you walk lights up in one of four moon tints, with its houses and its name, and stays lit (ADR 0019).
 It is one web app: in its native iPhone shell it records real walks, and in any browser it is a demo that walks a scripted loop through the West Village in New York and then wanders on, unlit streets first, for as long as it is open (ADR 0013, ADR 0021).
 A page of its own, `walk/`, is the website for ads: one short walk that says what the app does and offers it (ADR 0036).
 The demo reads nothing live from the phone: no location and no compass, so its beam follows the demo walk (ADR 0027).
 Once a street is lit, each demo walk wanders from the loop's start instead, and the demo's settings can clear its lit streets (ADR 0025).
-A demo walk only walks until buttons on the map, which come with a tap, hold one of Mr Sparkles' moments, such as standing or no GPS, or meet them all in turn (ADR 0034).
+A demo walk only walks until buttons on the map, which come with a tap, hold one of Mr. Sparkles' moments, such as standing or no GPS, or meet them all in turn (ADR 0034).
 
 Every change keeps these invariants:
 
@@ -92,13 +98,13 @@ Every change keeps these invariants:
 - `src/data/`: tile decoder and parser, tile source, street graph. `tileUrl.ts` is the one place the tile URL lives.
 - `src/platform/`: the iPhone app's location, the demo walk, wake lock, storage, compass.
 - `src/map/`: style, GPU fog, shadows, seen memory, walker, follow camera, street names in their moon tints.
-- `src/ui/`: start screen, settings, walk stats and the share image, notices, Mr Sparkles the ghost light (or the moth or star the walker picks) and how he feels.
+- `src/ui/`: start screen, settings, walk stats and the share image, notices, Mr. Sparkles the ghost light (or the moth or star the walker picks) and how he feels.
 - `src/app/`: the controller.
-- `index.html`: the start screen with Mr Sparkles in the fog, its CSS and its scripts, inline.
+- `index.html`: the start screen with Mr. Sparkles in the fog, its CSS and its scripts, inline.
 - `walk/index.html` and `src/site/`: the website, its words and CSS inline, its walk drawn on a canvas from `city.json`; the iPhone app leaves it out.
 - `ios/`: the Xcode project and the native GPS plugin.
 - `scripts/make-icons.mjs` draws the app icons, the iPhone one too; `scripts/make-walk-city.mjs` makes the website's `city.json`; `scripts/testflight.sh` uploads to TestFlight.
-- `docs/guide.md`: how to run, install and ship it, and how it works under the hood. `docs/adr/`: why.
+- `docs/guide.md`: how to run, install and ship it, and how it works under the hood. `docs/brief.md`: what the app is, for whom, and how to write about it. `docs/adr/`: why.
 
 ## Commands
 

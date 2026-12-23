@@ -1,6 +1,6 @@
 /**
  * One line at the top of the map, only when something is wrong (no GPS, no network) or worth a
- * word. Each message has a key, so clearing one never hides another that replaced it. Mr Sparkles'
+ * word. Each message has a key, so clearing one never hides another that replaced it. Mr. Sparkles'
  * bubble is one too, on its own element (ADR 0032).
  */
 export class Toasts {

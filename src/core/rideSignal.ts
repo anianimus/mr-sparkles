@@ -1,7 +1,7 @@
 import type { Verdict } from './gpsFilter';
 
 /**
- * Riding, and a weak or lost signal, for Mr Sparkles' close-up (ADR 0032), from the filter's
+ * Riding, and a weak or lost signal, for Mr. Sparkles' close-up (ADR 0032), from the filter's
  * verdict on each fix and the location errors.
  *
  * Riding holds through stops, as a tram or a bus makes them, until a walked step or RIDE_HOLD_MS

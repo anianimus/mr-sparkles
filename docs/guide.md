@@ -1,11 +1,11 @@
-# Mr Sparkles guide
+# Mr. Sparkles guide
 
 ## The demo in a browser
 
 Only the iPhone app records real walks (ADR 0013).
-In any browser, Mr Sparkles is a demo: Start walks a scripted loop through the West Village in New York and reads nothing live from the phone: it never asks for your location or motion access, and its beam follows the demo walk, not the compass (ADR 0027).
+In any browser, Mr. Sparkles is a demo: Start walks a scripted loop through the West Village in New York and reads nothing live from the phone: it never asks for your location or motion access, and its beam follows the demo walk, not the compass (ADR 0027).
 After the loop the demo walk never stops: at the end of each block it takes the next one, an unlit one when there is one (ADR 0021).
-It only walks until you pick one of Mr Sparkles' moments, so you meet his close-ups (ADR 0032, ADR 0034).
+It only walks until you pick one of Mr. Sparkles' moments, so you meet his close-ups (ADR 0032, ADR 0034).
 Once a street is lit, a walk skips the loop and wanders from its start, so each walk takes another way (ADR 0025).
 During a demo walk, a tap on the map shows buttons at its left edge, with the walk's numbers: Walk, the default, only walks; Stand, Ride, Weak GPS or No GPS holds that moment until the next pick; Auto stands for 15 s, loses its signal for 8 s, rides for 35 s and has a weak signal for 16 s, every five minutes.
 In the demo, the settings sheet has "Clear lit streets", which starts the demo dark again.
@@ -19,7 +19,7 @@ In the repository's *Settings → Pages*, set *Source* to **GitHub Actions** onc
 
 ## The website
 
-**https://anianimus.github.io/mr-sparkles/walk/** is the page for ads (ADR 0036): scrolling walks Mr Sparkles down a few blocks of the demo city, and two lit streets say what the app does.
+**https://anianimus.github.io/mr-sparkles/walk/** is the page for ads (ADR 0036): scrolling walks Mr. Sparkles down a few blocks of the demo city, and two lit streets say what the app does.
 Run `npm run dev` and open **http://localhost:5173/walk/**.
 
 - The words and the store buttons are in `walk/index.html`; the streets he walks and what they say are in `src/site/route.ts`, and `src/site/walk.ts` draws them.
@@ -50,7 +50,7 @@ The first time:
 3. Plug in your iPhone, unlock it and tap *Trust*.
    Choose it in the device menu at the top and press **Run**.
    iPhone asks for **Developer Mode**: *Settings → Privacy & Security → Developer Mode → On*, restart, and press Run again.
-4. With a free Apple Account, iPhone refuses to open the app the first time: *Settings → General → VPN & Device Management → Apple Development → Trust*, then open Mr Sparkles.
+4. With a free Apple Account, iPhone refuses to open the app the first time: *Settings → General → VPN & Device Management → Apple Development → Trust*, then open Mr. Sparkles.
 
 Picking your team changes `DEVELOPMENT_TEAM` in `ios/App/App.xcodeproj`; leave that change out of your commits (ADR 0014).
 
@@ -69,7 +69,7 @@ This needs a paid Apple Developer Program membership.
 The first time, on the web:
 
 1. On developer.apple.com, in *Certificates, Identifiers & Profiles → Identifiers → +*, register an App ID with the bundle ID from `capacitor.config.ts`.
-2. In App Store Connect, *Apps → + → New App*: iOS, the name Mr Sparkles, that bundle ID, and any SKU.
+2. In App Store Connect, *Apps → + → New App*: iOS, the name Mr. Sparkles, that bundle ID, and any SKU.
    If it says the paid application agreement is outdated, the account holder accepts the new version in *Business → Agreements* first, also for a free app.
 3. In App Store Connect, *Users and Access → Integrations → App Store Connect API → Team Keys → +*, make a key with **Admin** access and download its `.p8` file once.
 

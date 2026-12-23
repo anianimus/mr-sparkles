@@ -1,5 +1,5 @@
 // Generates the app icons with no dependencies: `node scripts/make-icons.mjs`.
-// The Mr Sparkles mark in the Moon lantern look (ADR 0019): the ghost light (src/ui/ghost.ts) on a
+// The Mr. Sparkles mark in the Moon lantern look (ADR 0019): the ghost light (src/ui/ghost.ts) on a
 // night street, the stretch he walked lit behind him as a lilac thread, the street ahead dim, and
 // his milky beam lighting it. One set of shapes draws both the bookmark SVG and the PNGs.
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -24,7 +24,7 @@ const LIT_END = FOOT;
 const APEX = [58, 52];
 const BEAM_DEG = 12, BEAM_HALF = 27, BEAM_LEN = 46;
 
-// Mr Sparkles as ghost.ts draws him walking, with no sway: his body outline, eyes and smile.
+// Mr. Sparkles as ghost.ts draws him walking, with no sway: his body outline, eyes and smile.
 const HEM = 'M20 34A12 12 0 0 1 44 34L44 45Q44 51 39 55Q36 51 33 51Q31 55 28 57Q26 51 24 51Q21 54 18 58Q20 51 20 45Z';
 const EYES = [[34.7, 36], [40.1, 36]];
 const EYE_R = [1.55, 2.15];

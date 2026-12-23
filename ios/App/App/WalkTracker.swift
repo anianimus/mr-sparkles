@@ -205,7 +205,7 @@ final class WalkTracker: NSObject, CLLocationManagerDelegate {
         switch authorization {
         case .granted: beginUpdates()
         case .prompt: ask()
-        case .denied: delegate?.walkTracker(self, didFail: "denied", message: "Location is off for Mr Sparkles.")
+        case .denied: delegate?.walkTracker(self, didFail: "denied", message: "Location is off for Mr. Sparkles.")
         }
         return resumed
     }
@@ -285,7 +285,7 @@ final class WalkTracker: NSObject, CLLocationManagerDelegate {
         } else {
             endUpdates()
             failOneShots(CLError(.denied))
-            if walking { delegate?.walkTracker(self, didFail: "denied", message: "Location is off for Mr Sparkles.") }
+            if walking { delegate?.walkTracker(self, didFail: "denied", message: "Location is off for Mr. Sparkles.") }
         }
     }
 

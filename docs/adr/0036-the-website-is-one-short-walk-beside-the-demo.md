@@ -15,7 +15,7 @@ The demo's root address is linked from the README, and the root page is also the
 
 - The website is a page of its own at `walk/`, `https://anianimus.github.io/mr-sparkles/walk/`, built with the app (`walk/index.html`, a second input in `vite.config.ts`); the demo stays at the root.
 - The page is one walk.
-  - Scrolling walks Mr Sparkles 1 km through the demo city, along Jane, Greenwich, Bank, West 4th and Perry Streets.
+  - Scrolling walks Mr. Sparkles 1 km through the demo city, along Jane, Greenwich, Bank, West 4th and Perry Streets.
   - Streets and houses light as he passes and stay lit; scrolling back walks him back.
   - The copy is what the app does, in two lines written on the map as the names of lit streets: "Walk down a street", "and it lights up".
     The last screen shows both.

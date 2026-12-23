@@ -42,7 +42,7 @@ export async function drawShareCard(d: ShareCard, theme: Theme): Promise<File> {
 
   if (d.bbox) drawStreets(c, d, d.bbox, theme);
 
-  // Mr Sparkles (or the walker picked in the settings), glad, at the foot of the map.
+  // Mr. Sparkles (or the walker picked in the settings), glad, at the foot of the map.
   c.save();
   c.translate(W / 2 - 96, MAP.y + MAP.h - 180);
   c.scale(3, 3);
@@ -93,7 +93,7 @@ export async function drawShareCard(d: ShareCard, theme: Theme): Promise<File> {
 
   c.font = `italic 400 58px ${SERIF}`;
   c.fillStyle = theme.map.name;
-  c.fillText('Mr Sparkles', W / 2, H - 90);
+  c.fillText('Mr. Sparkles', W / 2, H - 90);
 
   const blob = await new Promise<Blob | null>((ok) => cv.toBlob(ok, 'image/png'));
   if (!blob) throw new Error('The share image did not draw');

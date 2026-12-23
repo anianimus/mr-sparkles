@@ -107,7 +107,7 @@ export interface Theme {
     fill: string;
     window: string;
   };
-  /** Mr Sparkles, the ghost light (ghost.ts): his body, his eyes and mouth, his blush, and his light. */
+  /** Mr. Sparkles, the ghost light (ghost.ts): his body, his eyes and mouth, his blush, and his light. */
   puck: {
     body: string;
     eye: string;

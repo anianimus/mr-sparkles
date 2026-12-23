@@ -1,13 +1,13 @@
 <p align="center">
-  <img src="ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png" width="128" height="128" alt="Mr Sparkles app icon: a walker on a night street, a lit trail behind and a beam lighting the street ahead.">
+  <img src="ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png" width="128" height="128" alt="Mr. Sparkles app icon: a walker on a night street, a lit trail behind and a beam lighting the street ahead.">
 </p>
 
-<h1 align="center">Mr Sparkles</h1>
+<h1 align="center">Mr. Sparkles</h1>
 
 <p align="center">
-  A walking app for iPhone that lights each street you walk on a dark map of your city.<br>
-  In a browser it runs a demo walk through New York.<br>
-  No account and no server: your walks stay on your phone.
+  A free iOS walking app where a little character with a flashlight lights up your city, one street at a time, as you walk it.<br>
+  It is preparing for launch and is not available yet; in a browser it runs a demo walk through New York.<br>
+  No account needed: your data is on your phone.
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/iPhone-records_with_the_screen_locked-1c1c1e?logo=apple" alt="The iPhone app records with the screen locked">
   <img src="https://img.shields.io/badge/web-demo_walk_through_New_York-1c1c1e" alt="The web version is a demo walk through New York">
-  <img src="https://img.shields.io/badge/data-on_your_phone-1c1c1e" alt="Your data stays on your phone">
+  <img src="https://img.shields.io/badge/data-on_your_phone-1c1c1e" alt="Your data is on your phone">
 </p>
 
 <p align="center">
@@ -28,21 +28,24 @@
 
 ---
 
-## What is Mr Sparkles?
+## What is Mr. Sparkles?
 
-Mr Sparkles shows which streets of your city you have walked.
-The map starts dark.
-When you walk along a street, that street, its name and its houses light up, and they stay lit.
-The dark streets show where you have not walked yet.
+Most people know their city by the same few streets.
+Mr. Sparkles gives you a small, playful reason to take a different one: he is curious about the city, and he can only go where you go.
 
-Before each walk, the start screen shows your walker in the fog with the hint "Tap anywhere to start".
-Drag the walker to move it, or tap anywhere to start the walk.
-During the walk you see the map, your walker and the beam of your flashlight.
+The map starts in fog, and he stands where you are.
+You walk, and he walks with you.
+The street you walk lights up with its name and its houses, and stays lit.
+Over time the map shows the city you have explored, and the dark areas show where you have not been yet.
+
+Before each walk, the start screen shows him in the fog with the hint "Tap anywhere to start".
+Drag him to move him, or tap anywhere to start the walk.
+During the walk you see the map, him and the beam of his flashlight.
 
 ## Who walks
 
-Your walker is you on the map.
-Pick your walker in the settings.
+Mr. Sparkles is your partner on the walk.
+He is a ghost light, and in the settings you can pick a moth or a little star instead.
 The walker shows what happens on the walk: it leans when you walk, glows when a new street lights, looks around when you stop, dozes when you stand still for a long time, and wobbles when you tap it.
 When you stand still, ride too fast or lose GPS, the map zooms in on the walker and a speech bubble says what happens.
 When you ride, the walker sits in a small tram.
@@ -134,7 +137,7 @@ The [guide](docs/guide.md) covers the iPhone app and TestFlight.
 
 # Contributing
 
-Read [AGENTS.md](AGENTS.md) for the invariants and the code style.
+Read [AGENTS.md](AGENTS.md) for the invariants and the code style, and the [product brief](docs/brief.md) before you write words that people read.
 Read the [decision records](docs/adr/README.md) for the area you change, and add one in the same pull request when your change makes or reverses a decision.
 This repository is public: keep secrets, account details and personal data out of every commit, as [ADR 0014](docs/adr/0014-agents-keep-private-data-out-of-git.md) lists.
 
