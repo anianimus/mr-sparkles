@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "ios:sync": "npm run build && cap sync ios",
+    "ios:sync": "npm run build -- --mode ios && cap sync ios",
     "ios": "npm run ios:sync && cap open ios",
     "ios:testflight": "sh scripts/testflight.sh",
     "test": "vitest run",

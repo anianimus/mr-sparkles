@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0c0c1d" />
+    <title>Mr Sparkles: walk your city bright</title>
+    <meta name="description" content="Your map starts dark. Every street you walk lights up and stays lit. A walking game for iPhone." />
+    <meta property="og:title" content="Mr Sparkles: walk your city bright" />
+    <meta property="og:description" content="Your map starts dark. Every street you walk lights up and stays lit." />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <!--
+      The website (ADR 0036). The headline and the store button show before any script; src/site/walk.ts
+      draws the walk behind them. The colours and the type are those of the start screen in
+      /index.html: keep the two in step.
+    -->
+    <style>
+      @font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/instrument-serif-latin.woff2) format('woff2'); }
+      @font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/instrument-serif-italic-latin.woff2) format('woff2'); }
+      @font-face { font-family: 'Nunito'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(/fonts/nunito-latin.woff2) format('woff2'); }
+      :root {
+        --bg: #0c0c1d;
+        --ink: #efeaff;
+        --text: #e6e3f7;
+        --muted: #b1adcf;
+        --serif: Didot, 'Bodoni 72', 'Instrument Serif', ui-serif, Georgia, serif;
+        --sans: 'Avenir Next', Avenir, 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        --pad: clamp(22px, 4.4vw, 64px);
+        --bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+      }
+      * { box-sizing: border-box; }
+      html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        color: var(--text);
+        font-family: var(--sans);
+        font-synthesis: none;
+        -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
+      }
+      h1, p { margin: 0; }
+      /* As tall as the screen without the browser's bars, so it keeps its size when they slide away. */
+      .stage { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; }
+      main { position: relative; }
+
+      .hero { height: 100vh; height: 100svh; min-height: 480px; padding: var(--pad); padding-bottom: max(var(--pad), var(--bottom)); display: flex; flex-direction: column; }
+      .name { font: italic 400 26px/1 var(--serif); color: var(--ink); }
+      h1 { margin-top: clamp(26px, 6vh, 64px); max-width: 7em; font: 400 clamp(54px, 11.4vw, 156px)/0.92 var(--serif); letter-spacing: -0.03em; color: var(--ink); }
+      .what { margin-top: 20px; max-width: 21em; font-size: clamp(18px, 1.7vw, 23px); line-height: 1.4; }
+      .foot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+      .hint { max-width: 7em; font-size: 14px; font-weight: 600; text-align: right; color: var(--muted); }
+
+      /* The walk: its button sticks to the foot of the screen once the first one has scrolled away. */
+      .way { height: calc(1430 * clamp(1.45px, 100vw / 560, 2.5px)); padding-top: 100vh; padding-top: 100svh; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+      .way .get { position: sticky; bottom: var(--bottom); }
+      .end { padding: 18px var(--pad) var(--bottom); text-align: center; }
+      .end p { font-size: 15px; line-height: 1.45; }
+      .end .credit { margin-top: 10px; font-size: 11px; color: var(--muted); }
+      .credit a { color: inherit; text-decoration: none; }
+
+      .get { position: relative; width: max-content; }
+      .store { display: block; border-radius: 9px; transition: transform 0.15s ease; }
+      .store img { display: block; width: auto; height: 58px; }
+      .store:active { transform: scale(0.97); }
+      a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+      /* His bubble, as on the app's map. */
+      .say { position: absolute; bottom: calc(100% + 14px); left: 50%; translate: -50%; width: 252px; padding: 11px 15px 12px; border: 1px solid rgba(220, 216, 255, 0.3); border-radius: 16px; background: #181836; box-shadow: 0 10px 30px rgba(6, 6, 20, 0.5); font-size: 15px; line-height: 1.4; text-align: center; text-wrap: balance; color: var(--ink); animation: say 0.3s cubic-bezier(0.3, 1.5, 0.5, 1); transform-origin: 50% 100%; }
+      .hero .say { left: 0; translate: none; transform-origin: 87px 100%; }
+      .say[hidden] { display: none; }
+      .say b { display: block; font-weight: 600; color: #fff; }
+      .say a { color: #fff; text-underline-offset: 3px; }
+      .say::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px; border: solid rgba(220, 216, 255, 0.3); border-width: 0 1px 1px 0; background: #181836; transform: translateX(-50%) rotate(45deg); }
+      .hero .say::after { left: 87px; }
+      @keyframes say { from { opacity: 0; transform: translateY(8px) scale(0.86); } }
+
+      .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      /* A phone on its side. */
+      @media (max-height: 480px) { .hero { min-height: 340px; padding-top: 22px; } h1 { margin-top: 14px; font-size: 54px; } .what { margin-top: 12px; } }
+      @media (prefers-reduced-motion: reduce) { .say { animation: none; } .store { transition: none; } }
+    </style>
+  </head>
+  <body>
+    <canvas class="stage" aria-hidden="true"></canvas>
+    <main>
+      <section class="hero">
+        <p class="name">Mr Sparkles</p>
+        <h1>Walk your city bright</h1>
+        <p class="what">Your map starts dark. Every street you walk lights up and stays lit.</p>
+        <div class="foot">
+          <!-- Launch day: give both store links the app's App Store address and drop data-soon. -->
+          <div class="get"><a class="store" href="../?sim=fast" data-soon><img src="./badge.svg" width="174" height="58" alt="Download on the App Store" /></a></div>
+          <p class="hint">Scroll to walk</p>
+        </div>
+      </section>
+      <section class="way">
+        <p class="sr">Walk down a street, and it lights up and stays lit.</p>
+        <div class="get"><a class="store" href="../?sim=fast" data-soon><img src="./badge.svg" width="174" height="58" alt="Download on the App Store" /></a></div>
+      </section>
+      <footer class="end">
+        <p>No account. Your walks stay on your phone.</p>
+        <p class="credit"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · <a href="https://www.openmaptiles.org/">OpenMapTiles</a></p>
+      </footer>
+    </main>
+    <p class="say" role="status" hidden><b>Not in the App Store yet.</b> Come on <a href="../?sim=fast">a demo walk</a> until then.</p>
+    <script type="module" src="/src/site/walk.ts"></script>
+  </body>
+</html>

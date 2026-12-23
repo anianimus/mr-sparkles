@@ -80,7 +80,7 @@ export interface Theme {
     /** Speed of the unlock wave along a street, m/s. */
     sweepMps: number;
   };
-  /** What you have seen but not walked: it stays moonlit for good. */
+  /** What you have seen but not walked: it stays moonlit. */
   seen: {
     /** Cool light laid over the seen part of the map. */
     moon: string;

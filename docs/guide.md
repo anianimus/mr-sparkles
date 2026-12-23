@@ -17,6 +17,17 @@ In the demo, `__sparkles.look(90)` in the console turns the beam east as a compa
 Every push to `main` builds the app and deploys it to **https://anianimus.github.io/mr-sparkles/** as the public demo (`.github/workflows/pages.yml`).
 In the repository's *Settings → Pages*, set *Source* to **GitHub Actions** once.
 
+## The website
+
+**https://anianimus.github.io/mr-sparkles/walk/** is the page for ads (ADR 0036): scrolling walks Mr Sparkles down a few blocks of the demo city, and three lit streets say what the app does.
+Run `npm run dev` and open **http://localhost:5173/walk/**.
+
+- The words and the store buttons are in `walk/index.html`; the streets he walks and what they say are in `src/site/route.ts`, and `src/site/walk.ts` draws them.
+- The city is `src/site/city.json`, so the page downloads no map tiles.
+  `node scripts/make-walk-city.mjs` makes it again from the tiles that `src/data/tileUrl.ts` names.
+- The app is not in the App Store yet, so a tap on a store button says so and offers the demo walk.
+  On launch day, give both store links in `walk/index.html` the app's App Store address and drop their `data-soon`.
+
 ## The iPhone app
 
 The iPhone app is the same web app (same start screen, map, fog and gestures) in a native [Capacitor](https://capacitorjs.com) shell, with native GPS that keeps recording in the background.

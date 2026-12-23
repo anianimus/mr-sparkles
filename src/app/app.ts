@@ -208,7 +208,7 @@ export async function startApp(): Promise<void> {
       applySettings(theme, s);
       view.puck.walker = s.walker;
     },
-    // The demo can start dark again (ADR 0025); the iPhone app's lit streets are for good.
+    // The demo can start dark again (ADR 0025); the iPhone app's lit streets stay lit.
     sim ? () => void clearDemo() : undefined,
   );
   // During a demo walk, buttons that come with the tap card pick what it does, to see each of his

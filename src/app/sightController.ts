@@ -52,7 +52,7 @@ const REPLAYS_PER_FRAME = 6;
 const MAX_PENDING = 600;
 
 /**
- * Line of sight: your light stops at walls, and what you see stays moonlit for good. This keeps
+ * Line of sight: your light stops at walls, and what you have seen stays moonlit. This keeps
  * the walls around you, turns your position and the way you look (compass, else the way you walk)
  * into the light the fog draws, and into "looks" that the seen memory remembers: the moonlit
  * ground, the houses and the landmarks you have seen. While the screen was locked (iPhone app),
