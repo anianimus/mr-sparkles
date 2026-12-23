@@ -26,7 +26,7 @@ const BEAM_HALF = 0.44;
 const BEAM_M = 120;
 const BEAM_PX = 150;
 /** The page's last lines and its store button take this much of the last screen (CSS px). */
-const FOOT_PX = 150;
+const FOOT_PX = 187;
 /** Once lit, a line's words fade in over this long (s). */
 const WORDS_S = 1.3;
 

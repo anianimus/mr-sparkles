@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0c0c1d" />
-    <title>Mr. Sparkles: walk your city bright</title>
-    <meta name="description" content="Your map starts dark. Every street you walk lights up and stays lit. A walking game for iPhone." />
-    <meta property="og:title" content="Mr. Sparkles: walk your city bright" />
-    <meta property="og:description" content="Your map starts dark. Every street you walk lights up and stays lit." />
+    <title>Mr. Sparkles: light up your city</title>
+    <meta name="description" content="A free iOS walking app where a little character with a flashlight lights up your city, one street at a time, as you walk it. Coming soon." />
+    <meta property="og:title" content="Mr. Sparkles: light up your city" />
+    <meta property="og:description" content="There’s more of it than your usual route. Walk it with Mr. Sparkles and his flashlight, one street at a time." />
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <!--
@@ -47,8 +47,8 @@
 
       .hero { height: 100vh; height: 100svh; min-height: 480px; padding: var(--pad); padding-bottom: max(var(--pad), var(--bottom)); display: flex; flex-direction: column; }
       .name { font: italic 400 26px/1 var(--serif); color: var(--ink); }
-      h1 { margin-top: clamp(26px, 6vh, 64px); max-width: 7em; font: 400 clamp(54px, 11.4vw, 156px)/0.92 var(--serif); letter-spacing: -0.03em; color: var(--ink); }
-      .what { margin-top: 20px; max-width: 21em; font-size: clamp(18px, 1.7vw, 23px); line-height: 1.4; }
+      h1 { margin-top: clamp(26px, 6vh, 64px); max-width: 7em; font: 400 clamp(54px, 11.4vw, 156px)/0.92 var(--serif); letter-spacing: -0.03em; text-wrap: balance; color: var(--ink); }
+      .what { margin-top: 20px; max-width: 21em; font-size: clamp(18px, 1.7vw, 23px); line-height: 1.4; text-wrap: pretty; }
       .foot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
       .hint { max-width: 7em; font-size: 14px; font-weight: 600; text-align: right; color: var(--muted); }
 
@@ -56,13 +56,16 @@
       .way { height: calc(900 * clamp(1.45px, 100vw / 560, 2.5px)); padding-top: 100vh; padding-top: 100svh; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
       .way .get { position: sticky; bottom: var(--bottom); }
       .end { padding: 18px var(--pad) var(--bottom); text-align: center; }
-      .end p { font-size: 15px; line-height: 1.45; }
+      .end p { font-size: 15px; line-height: 1.45; text-wrap: balance; }
+      .end .last { margin-bottom: 8px; font: italic 400 clamp(20px, 6.4vw, 24px)/1.2 var(--serif); color: var(--ink); }
       .end .credit { margin-top: 10px; font-size: 11px; color: var(--muted); }
       .credit a { color: inherit; text-decoration: none; }
 
       .get { position: relative; width: max-content; }
       .store { display: block; border-radius: 9px; transition: transform 0.15s ease; }
-      .store img { display: block; width: auto; height: 58px; }
+      .store img { display: block; }
+      .store[data-soon] { padding: 9px 22px 10px; border-radius: 29px; background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none; white-space: nowrap; }
+      .store b { display: block; font-size: 19px; font-weight: 700; line-height: 1.15; }
       .store:active { transform: scale(0.97); }
       a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
@@ -87,24 +90,26 @@
     <main>
       <section class="hero">
         <p class="name">Mr. Sparkles</p>
-        <h1>Walk your city bright</h1>
-        <p class="what">Your map starts dark. Every street you walk lights up and stays lit.</p>
+        <h1>Light up your city</h1>
+        <p class="what">There’s more of it than your usual route. Walk it with Mr. Sparkles and his flashlight, one street at a time.</p>
         <div class="foot">
-          <!-- Launch day: give both store links the app's App Store address and drop data-soon. -->
-          <div class="get"><a class="store" href="../?sim=fast" data-soon><img src="./badge.svg" width="174" height="58" alt="Download on the App Store" /></a></div>
+          <!-- Launch day: give both store links the app's App Store address, drop data-soon, and put Apple's badge in them:
+               <img src="./badge.svg" width="174" height="58" alt="Download on the App Store" /> -->
+          <div class="get"><a class="store" href="../?sim=fast" data-soon><b>Coming soon</b> free on the App Store</a></div>
           <p class="hint">Scroll to walk</p>
         </div>
       </section>
       <section class="way">
-        <p class="sr">Walk down a street, and it lights up.</p>
-        <div class="get"><a class="store" href="../?sim=fast" data-soon><img src="./badge.svg" width="174" height="58" alt="Download on the App Store" /></a></div>
+        <p class="sr">Take a new street, and it lights up.</p>
+        <div class="get"><a class="store" href="../?sim=fast" data-soon><b>Coming soon</b> free on the App Store</a></div>
       </section>
       <footer class="end">
-        <p>No account. Your walks stay on your phone.</p>
+        <p class="last">He can only go where you go.</p>
+        <p>No account needed. Your data is on your phone.</p>
         <p class="credit"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · <a href="https://www.openmaptiles.org/">OpenMapTiles</a></p>
       </footer>
     </main>
-    <p class="say" role="status" hidden><b>Not in the App Store yet.</b> Come on <a href="../?sim=fast">a demo walk</a> until then.</p>
+    <p class="say" role="status" hidden><b>I’m still getting ready.</b> Come on <a href="../?sim=fast">a demo walk</a> with me until then.</p>
     <script type="module" src="/src/site/walk.ts"></script>
   </body>
 </html>

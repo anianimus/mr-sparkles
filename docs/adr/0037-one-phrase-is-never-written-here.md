@@ -13,7 +13,6 @@ The README already says the same thing in plain words: lit streets "stay lit".
 
 - Nothing in this repository says "for good": not the app, the website, code, comments, docs, commit subjects, branch names or pull requests, in any meaning of the words.
 - The copy says what happens: a street you walk lights up and stays lit, and what you have seen stays moonlit.
-- The website's first screen says "Every street you walk lights up and stays lit." (ADR 0036).
 - `AGENTS.md` carries the rule under "Words", so every agent reads it before it writes.
 - Only that rule and this record name the phrase.
   The records before this one keep it, because an accepted record is never rewritten.

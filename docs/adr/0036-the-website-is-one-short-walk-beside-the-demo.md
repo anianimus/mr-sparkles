@@ -17,8 +17,9 @@ The demo's root address is linked from the README, and the root page is also the
 - The page is one walk.
   - Scrolling walks Mr. Sparkles 1 km through the demo city, along Jane, Greenwich, Bank, West 4th and Perry Streets.
   - Streets and houses light as he passes and stay lit; scrolling back walks him back.
-  - The copy is what the app does, in two lines written on the map as the names of lit streets: "Walk down a street", "and it lights up".
-    The last screen shows both.
+  - The copy is what the app does, in two lines written on the map as the names of lit streets: "Take a new street", "and it lights up".
+  - The first screen names the reason and the partner, as the brief does (ADR 0038): "Light up your city", then "There's more of it than your usual route. Walk it with Mr. Sparkles and his flashlight, one street at a time."
+    The last screen ends on "He can only go where you go."
   - There is no list of features, no menu and no second page.
 - `walk/index.html` holds the headline, the store button and the CSS, so they show before any script runs, as in ADR 0007.
   `src/site/walk.ts` draws the walk on one 2D canvas, without MapLibre, with the app's own ghost (`src/ui/ghost.ts`) and palette (`src/theme.ts`).
@@ -26,8 +27,8 @@ The demo's root address is linked from the README, and the root page is also the
   `scripts/make-walk-city.mjs` makes it from the public map tiles of the demo city that `src/data/tileUrl.ts` names, with the app's own parser.
   The page then loads less than a tenth of what the live tiles weigh, and asks no other host for anything.
   It credits OpenStreetMap and OpenMapTiles at its end.
-- Until the app is in the App Store, each store button links to the demo walk and is marked `data-soon`: a tap shows a bubble that says so and offers the demo walk.
-  On launch day, the two links in `walk/index.html` get the store's address and lose the mark.
+- Until the app is in the App Store, each store button says "Coming soon, free on the App Store", links to the demo walk and is marked `data-soon`: a tap shows his bubble, which offers the demo walk.
+  On launch day, the two links in `walk/index.html` get the store's address and Apple's badge (`walk/badge.svg`), and lose the mark.
 - The iPhone app does not carry the website: `npm run ios:sync` builds with `--mode ios`, which leaves the page out.
 
 ## Consequences

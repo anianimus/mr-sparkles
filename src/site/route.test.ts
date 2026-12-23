@@ -32,6 +32,6 @@ describe('the walk of the website', () => {
       }
       from = [bx, by];
     }
-    expect(WALK.flatMap((l) => l.says ?? []).join(' ')).toBe('Walk down a street and it lights up');
+    expect(WALK.flatMap((l) => l.says ?? []).join(' ')).toBe('Take a new street and it lights up');
   });
 });
