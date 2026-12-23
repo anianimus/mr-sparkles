@@ -5,7 +5,7 @@ import { distanceM } from '../geo/geo';
 /** Time constant of the slide back to you, and of zoom changes (s). */
 const ACQUIRE_TAU = 0.25;
 const ZOOM_TAU = 0.35;
-/** Close up on Mr Sparkles, the camera is this many zoom levels nearer (ADR 0032). */
+/** Close up on Mr. Sparkles, the camera is this many zoom levels nearer (ADR 0032). */
 const CLOSE_ZOOM = 1.4;
 
 /**
@@ -89,7 +89,7 @@ export class FollowCamera {
     this.aroundCenter(false);
   }
 
-  /** Mr Sparkles has something to say: zoom in on him, or back out (ADR 0032). */
+  /** Mr. Sparkles has something to say: zoom in on him, or back out (ADR 0032). */
   closeUp(on: boolean): void {
     if (on === (this.openZoom !== null) || this.targetZoom === null) return;
     if (on) {

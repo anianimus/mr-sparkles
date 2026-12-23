@@ -1,7 +1,7 @@
 import { distanceM } from '../geo/geo';
 
 /**
- * Standing still, for Mr Sparkles' close-up (ADR 0032), from where the walker is drawn each frame
+ * Standing still, for Mr. Sparkles' close-up (ADR 0032), from where the walker is drawn each frame
  * and the GPS speed of each fix.
  *
  * You stand once you stay within STILL_M of one place for STAND_S with no fix at walking pace, so

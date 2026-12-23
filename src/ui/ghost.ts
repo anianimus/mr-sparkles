@@ -1,5 +1,5 @@
 /**
- * Mr Sparkles as a ghost light (ADR 0018): a dome of moonlight whose hem ends in three soft flames,
+ * Mr. Sparkles as a ghost light (ADR 0018): a dome of moonlight whose hem ends in three soft flames,
  * seen from the side, facing right, in a 64 × 64 box with his foot at (32, 63). His body and his
  * light say how he feels (he leans, stretches, glows, sinks, wobbles), and his eyes, small mouth and
  * blush say the rest. The walker layer draws him on a canvas (puckLayer.ts); the start screen in
@@ -411,6 +411,25 @@ function drawTram(c: CanvasRenderingContext2D, t: number, bump: number, now: num
   c.restore();
 }
 
+/** Draws the marks of a face, on a canvas whose transform maps his 64-unit box. */
+export function drawFace(c: CanvasRenderingContext2D, face: Mark[], ink: GhostInk): void {
+  c.lineJoin = c.lineCap = 'round';
+  for (const m of face) {
+    const path = new Path2D(m.d);
+    if (m.fill) {
+      c.fillStyle = m.fill === 'rose' ? ink.rose : ink.eye;
+      c.globalAlpha = m.fill === 'rose' ? 0.85 : 1;
+      c.fill(path);
+      c.globalAlpha = 1;
+    }
+    if (m.line) {
+      c.strokeStyle = ink.eye;
+      c.lineWidth = m.line;
+      c.stroke(path);
+    }
+  }
+}
+
 /**
  * Draws a walker on a canvas whose transform maps his 64-unit box, his light behind him, his
  * shadow under him, and his tram while he rides. `sway` is where his hem, wings or tail are,
@@ -452,20 +471,7 @@ export function drawWalker(c: CanvasRenderingContext2D, who: Walker, p: Pose, sw
     c.scale(w.face, w.face);
     c.translate(-fx, -fy);
   }
-  for (const m of p.face) {
-    const path = new Path2D(m.d);
-    if (m.fill) {
-      c.fillStyle = m.fill === 'rose' ? ink.rose : ink.eye;
-      c.globalAlpha = m.fill === 'rose' ? 0.85 : 1;
-      c.fill(path);
-      c.globalAlpha = 1;
-    }
-    if (m.line) {
-      c.strokeStyle = ink.eye;
-      c.lineWidth = m.line;
-      c.stroke(path);
-    }
-  }
+  drawFace(c, p.face, ink);
   c.restore();
   if (p.tram > 0.01) drawTram(c, p.tram, dy, now, ink);
   c.globalAlpha = 1;

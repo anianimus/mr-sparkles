@@ -6,7 +6,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
  */
 const config: CapacitorConfig = {
   appId: 'io.github.annvaskovska.mrsparkles',
-  appName: 'Mr Sparkles',
+  appName: 'Mr. Sparkles',
   webDir: 'dist',
   // The night the start screen is drawn on, so nothing flashes white before the first paint.
   backgroundColor: '#15152e',

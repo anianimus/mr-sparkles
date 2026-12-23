@@ -68,7 +68,7 @@ const NO_PADDING = { top: 0, bottom: 0, left: 0, right: 0 };
 const STALE_WALK_MS = 3 * 3600_000;
 /** How long Start waits for your first position before showing the map anyway. */
 const FIRST_FIX_WAIT_MS = 8000;
-/** How long Mr Sparkles' bubble stays up (ms, ADR 0032). */
+/** How long Mr. Sparkles' bubble stays up (ms, ADR 0032). */
 const SAY_MS = 6000;
 const DEG = Math.PI / 180;
 
@@ -127,7 +127,7 @@ function centroid(flat: ArrayLike<number>): [number, number] {
 
 /** Location refused in the iPhone app: the demo walk asks for none. */
 const LOCATION_OFF =
-  '<b>Location is off for Mr Sparkles.</b> It lights up the streets you walk, so it needs to know where you are; that never leaves this iPhone.<br>' +
+  '<b>Location is off for Mr. Sparkles.</b> It lights up the streets you walk, so it needs to know where you are; that never leaves this iPhone.<br>' +
   '<a href="app-settings:"><b>Open Settings</b></a> → Location → <b>While Using the App</b>, and keep Precise Location on.';
 
 export async function startApp(): Promise<void> {
@@ -177,7 +177,7 @@ export async function startApp(): Promise<void> {
   let here: Fix | null = null;
   let stopWatch: (() => void) | null = null;
   let ready = false;
-  /** What Mr Sparkles says (ADR 0032): riding, a weak or lost signal, standing still. */
+  /** What Mr. Sparkles says (ADR 0032): riding, a weak or lost signal, standing still. */
   let mood: Mood | null = null;
   const rideSignal = new RideSignal();
   const stand = new Stand();
@@ -208,7 +208,7 @@ export async function startApp(): Promise<void> {
       applySettings(theme, s);
       view.puck.walker = s.walker;
     },
-    // The demo can start dark again (ADR 0025); the iPhone app's lit streets are for good.
+    // The demo can start dark again (ADR 0025); the iPhone app's lit streets stay lit.
     sim ? () => void clearDemo() : undefined,
   );
   // During a demo walk, buttons that come with the tap card pick what it does, to see each of his
@@ -228,7 +228,7 @@ export async function startApp(): Promise<void> {
     press();
   }
   // Once the streets around are drawn, show them behind the start screen. Before the first walk
-  // (the demo's too), Mr Sparkles waits there in the fog instead (ADR 0012).
+  // (the demo's too), Mr. Sparkles waits there in the fog instead (ADR 0012).
   if (known) view.map.once('idle', () => splash.overMap(true));
   hud.source(() => ({
     elapsedMs: session ? provider.now() - session.startedAt : 0,
@@ -542,7 +542,7 @@ export async function startApp(): Promise<void> {
     session.lastFix = fix;
     const { state, verdict } = stepFilter(session.filter, fix);
     session.filter = state;
-    // Riding, or a weak signal for a while: Mr Sparkles takes the tram, or fades, and says so.
+    // Riding, or a weak signal for a while: Mr. Sparkles takes the tram, or fades, and says so.
     rideSignal.fix(fix.t, verdict);
     view.puck.riding(rideSignal.riding);
     view.puck.faint = rideSignal.signal !== null;
@@ -855,7 +855,7 @@ export async function startApp(): Promise<void> {
   };
   requestAnimationFrame(frame);
 
-  // A tap shows the walk's numbers; on Mr Sparkles, he only wobbles: nothing lights (ADR 0004).
+  // A tap shows the walk's numbers; on Mr. Sparkles, he only wobbles: nothing lights (ADR 0004).
   view.map.on('click', (e) => {
     if (!session || splash.visible) return;
     if (view.puck.hit(e.point)) view.puck.tap();

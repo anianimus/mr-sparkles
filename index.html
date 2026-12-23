@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#15152e" />
-    <meta name="description" content="Your city starts in fog. Every street you walk lights up, with its houses and its name, for good." />
+    <meta name="description" content="Your city starts in fog. Every street you walk lights up, with its houses and its name, and stays lit." />
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
     <!-- The start screen's type, shipped with the app (OFL, see public/fonts/). -->
     <link rel="preload" href="/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <title>Mr Sparkles</title>
+    <title>Mr. Sparkles</title>
     <script>
       // Runs before the first paint: picks the screen to show and starts downloading the map tile
       // you were last in, so it is here before the app is. Keep in step with src/data/tileUrl.ts.
@@ -203,7 +203,7 @@
         transition: opacity 0.9s ease;
       }
 
-      /* ---- Before every walk: Mr Sparkles in the fog (ADR 0012, ADR 0029) ----
+      /* ---- Before every walk: Mr. Sparkles in the fog (ADR 0012, ADR 0029) ----
          He wanders over a fogged picture of the demo city, a drag moves him, and where he has been
          stays lit. The script at the end of the body brings it to life; before it runs he floats in
          the night with his flashlight on. */
@@ -220,7 +220,7 @@
       .wl-spk { position: absolute; left: 50%; top: 38%; width: 0; height: 0; pointer-events: none; }
       .wl-spk svg { position: absolute; left: -75px; top: -75px; width: 150px; height: 150px; overflow: visible; }
       .wl-spk svg * { transform-box: fill-box; transform-origin: center; }
-      /* Mr Sparkles, the ghost light (ADR 0018), as src/ui/ghost.ts draws him walking: he faces the
+      /* Mr. Sparkles, the ghost light (ADR 0018), as src/ui/ghost.ts draws him walking: he faces the
          way he wanders (--f, set by the scene's script). */
       .wl-spk__turn { transform: scaleX(var(--f, 1)); }
       /* The walker picked in the settings (ADR 0022), named by a class the boot script sets. */
@@ -433,7 +433,7 @@
       }
       .wl-toast[hidden] { display: block; opacity: 0; visibility: hidden; transform: translate(-50%, -12px); transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s; }
       .wl-toast[data-kind='warn'] { border-color: rgba(242, 196, 214, 0.45); }
-      /* Mr Sparkles' bubble (ADR 0032): the toast's card over his head, its tail on him. The app
+      /* Mr. Sparkles' bubble (ADR 0032): the toast's card over his head, its tail on him. The app
          moves it to him with `translate`; it pops from its tail once he has come close. */
       .wl-say {
         position: fixed;
@@ -551,7 +551,7 @@
       @media (prefers-reduced-motion: reduce) {
         .wl-set, .wl-set__sheet, .wl-set-open, .wl-walking .wl-hud[hidden] ~ .wl-set-open, .wl-moments, .wl-hud[hidden] ~ .wl-moments { transition: none; }
       }
-      /* ---- The demo walk's moments (ADR 0034): a column at the left edge of the map, under Mr Sparkles' bubble and over the
+      /* ---- The demo walk's moments (ADR 0034): a column at the left edge of the map, under Mr. Sparkles' bubble and over the
          tap card, that comes and goes with the tap card, as the moon button does. ---- */
       .wl-moments {
         position: fixed;
@@ -718,7 +718,7 @@
       (function () {
         var B = window.__wl, go = document.getElementById('wl-go');
         var splash = document.getElementById('splash'), card = splash.querySelector('.wl-card');
-        // Before a walk, a tap anywhere is Start (ADR 0023); a drag only moves Mr Sparkles. The
+        // Before a walk, a tap anywhere is Start (ADR 0023); a drag only moves Mr. Sparkles. The
         // tap is still in hand when it clicks Start, so the compass may still ask below.
         var sx = 0, sy = 0, st = 0;
         splash.addEventListener('pointerdown', function (e) {
@@ -758,7 +758,7 @@
       })();
     </script>
     <script>
-      // First open, no map behind yet, and in the demo before every walk: Mr Sparkles in the fog
+      // First open, no map behind yet, and in the demo before every walk: Mr. Sparkles in the fog
       // (ADR 0012, ADR 0025). He wanders until you drag him; his light thins the fog ahead, and where
       // he has been stays lit until the page reloads. It lights a picture of the demo city, never the
       // map: nothing here is a walk or is stored.

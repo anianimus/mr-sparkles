@@ -12,7 +12,7 @@ import { SIM_ROUTE } from './simRoute';
  * one glitch jump to exercise the filters. After the route it wanders block by block, so the
  * walk never stops (ADR 0021); once something is lit, a walk wanders from the route's start
  * instead, so each walk takes another way (ADR 0025). It only walks until buttons on the map pick
- * a moment to hold, or Auto, which stands, rides and loses its signal now and then, so Mr Sparkles
+ * a moment to hold, or Auto, which stands, rides and loses its signal now and then, so Mr. Sparkles
  * shows those moments (`moment`, MOMENTS, ADR 0032, ADR 0034). Position and the pick survive
  * reloads (sessionStorage).
  */

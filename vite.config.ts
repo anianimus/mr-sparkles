@@ -33,12 +33,17 @@ function bootValuesInHtml(): Plugin {
 }
 
 // BASE_PATH is "/<repository name>/" on GitHub Pages, "/" everywhere else.
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: process.env.BASE_PATH || '/',
   plugins: [bootValuesInHtml()],
-  // MapLibre is most of the app (~340 KB gzipped); one chunk loads in one round trip.
-  build: { chunkSizeWarningLimit: 1300, target: 'es2022' },
+  build: {
+    // MapLibre is most of the app (~340 KB gzipped); one chunk loads in one round trip.
+    chunkSizeWarningLimit: 1300,
+    target: 'es2022',
+    // The website is a page beside the app, and the iPhone app (`--mode ios`) leaves it out (ADR 0036).
+    rolldownOptions: { input: mode === 'ios' ? ['index.html'] : ['index.html', 'landing-page/index.html'] },
+  },
   // .context/ holds design prototypes; edits there must not reload the app.
   server: { host: true, watch: { ignored: ['**/.context/**', '**/.malini/**'] } },
   preview: { host: true },
-});
+}));

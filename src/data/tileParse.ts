@@ -98,10 +98,10 @@ export function isLandmark(p: Props): boolean {
   return only ? only.has(sub) : !NOT_LANDMARK_SUBCLASSES.has(sub);
 }
 
-// ---- Small geometry kit, in tile units ----
+// ---- Small geometry kit, in tile units (src/site/walk.ts measures its walk with it, in metres) ----
 
 /** Squared distance from p to segment ab and the projection parameter t in [0, 1]. */
-function projSeg(px: number, py: number, ax: number, ay: number, bx: number, by: number): [number, number] {
+export function projSeg(px: number, py: number, ax: number, ay: number, bx: number, by: number): [number, number] {
   const dx = bx - ax, dy = by - ay;
   const len2 = dx * dx + dy * dy;
   let t = len2 > 0 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
@@ -110,7 +110,7 @@ function projSeg(px: number, py: number, ax: number, ay: number, bx: number, by:
   return [qx * qx + qy * qy, t];
 }
 
-function cumulative(pts: number[]): number[] {
+export function cumulative(pts: number[]): number[] {
   const cum = [0];
   for (let i = 2; i < pts.length; i += 2) {
     cum.push(cum[cum.length - 1] + Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]));
@@ -119,7 +119,7 @@ function cumulative(pts: number[]): number[] {
 }
 
 /** Point and unit direction at a distance along a polyline. */
-function pointAt(pts: number[], cum: number[], d: number): [number, number, number, number] {
+export function pointAt(pts: number[], cum: number[], d: number): [number, number, number, number] {
   let i = 1;
   while (i < cum.length - 1 && cum[i] < d) i++;
   const seg = cum[i] - cum[i - 1];
@@ -130,7 +130,7 @@ function pointAt(pts: number[], cum: number[], d: number): [number, number, numb
 }
 
 /** The polyline between two distances along it. */
-function slice(pts: number[], cum: number[], d0: number, d1: number): number[] {
+export function slice(pts: number[], cum: number[], d0: number, d1: number): number[] {
   const [x0, y0] = pointAt(pts, cum, d0);
   const out = [x0, y0];
   for (let i = 1; i < cum.length - 1; i++) {

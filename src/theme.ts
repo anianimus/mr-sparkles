@@ -80,7 +80,7 @@ export interface Theme {
     /** Speed of the unlock wave along a street, m/s. */
     sweepMps: number;
   };
-  /** What you have seen but not walked: it stays moonlit for good. */
+  /** What you have seen but not walked: it stays moonlit. */
   seen: {
     /** Cool light laid over the seen part of the map. */
     moon: string;
@@ -107,7 +107,7 @@ export interface Theme {
     fill: string;
     window: string;
   };
-  /** Mr Sparkles, the ghost light (ghost.ts): his body, his eyes and mouth, his blush, and his light. */
+  /** Mr. Sparkles, the ghost light (ghost.ts): his body, his eyes and mouth, his blush, and his light. */
   puck: {
     body: string;
     eye: string;

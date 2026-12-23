@@ -74,7 +74,7 @@ describe('createSimLocation', () => {
     expect(toX(last.lon)).toBeGreaterThan(45);
   });
 
-  it('with Auto, stands, rides and loses its signal in its windows, so Mr Sparkles shows them', async () => {
+  it('with Auto, stands, rides and loses its signal in its windows, so Mr. Sparkles shows them', async () => {
     vi.useFakeTimers();
     // A 2 km route east: it never ends in this test.
     const sim = createSimLocation(10, [...pt(0, 0), ...pt(2000, 0)]);

@@ -149,7 +149,7 @@ export async function openStorage(name = DB_NAME): Promise<Storage> {
   }
 }
 
-/** Forgets the database `name` for good (the demo's Clear lit streets, ADR 0025); open ones close first. */
+/** Deletes the database `name` (the demo's Clear lit streets, ADR 0025); open ones close first. */
 export function deleteStorage(name: string): Promise<void> {
   if (typeof indexedDB === 'undefined') return Promise.resolve();
   return new Promise((resolve, reject) => {

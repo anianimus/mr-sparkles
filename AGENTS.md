@@ -43,20 +43,33 @@ So the code, and every agent that works on it, meets demo data only:
   A name, an address, a place or a path that you meet on the machine, in the chat or in a tool result reaches no file, commit subject, branch name or pull request.
   A screenshot, a recording or a file the user shares shows you the problem: rebuild what it shows on the demo walk.
 
+## Words
+
+Never write the phrase "for good" in this repository: not in the app, the website, code, comments, docs, commit subjects, branch names or pull requests.
+Say what happens instead: a street you walk lights up and stays lit.
+Only this rule and its record, [ADR 0037](docs/adr/0037-one-phrase-is-never-written-here.md), name it; the records before it are history and keep their text.
+
+The name is always "Mr. Sparkles", with the dot.
+`docs/brief.md` is the owner's product brief: read it before you write or change a text that a walker or a visitor reads, and keep to its facts, its tone and its lists of words to use and to avoid.
+Ask the owner for a fact that the brief does not have ([ADR 0038](docs/adr/0038-the-copy-follows-one-brief.md)).
+
 ## Decisions
 
-`docs/adr/` records why Mr Sparkles is built the way it is, one decision per file, listed in `docs/adr/README.md`.
+`docs/adr/` records why Mr. Sparkles is built the way it is, one decision per file, listed in `docs/adr/README.md`.
 Development is ADR-driven: read the records for the area before you change it, and decide in a record before you build.
 A change that makes or reverses a decision carries its ADR, written with the `adr` skill, in the same pull request.
 Features and fixes inside an existing decision need no ADR.
 
 ## Product
 
-Mr Sparkles is a walking motivator: the city starts in fog, and every street you walk lights up for good in one of four moon tints, with its houses and its name (ADR 0019).
+Mr. Sparkles is a free iOS walking app where a little character with a flashlight lights up your city, one street at a time, as you walk it.
+It is preparing for launch, and `docs/brief.md` says who it is for.
+The city starts in fog, and every street you walk lights up in one of four moon tints, with its houses and its name, and stays lit (ADR 0019).
 It is one web app: in its native iPhone shell it records real walks, and in any browser it is a demo that walks a scripted loop through the West Village in New York and then wanders on, unlit streets first, for as long as it is open (ADR 0013, ADR 0021).
+A page of its own, `landing-page/`, is the website for ads: one short walk that shows what the app does, then his face, close up, that tells about it and offers it (ADR 0036).
 The demo reads nothing live from the phone: no location and no compass, so its beam follows the demo walk (ADR 0027).
 Once a street is lit, each demo walk wanders from the loop's start instead, and the demo's settings can clear its lit streets (ADR 0025).
-A demo walk only walks until buttons on the map, which come with a tap, hold one of Mr Sparkles' moments, such as standing or no GPS, or meet them all in turn (ADR 0034).
+A demo walk only walks until buttons on the map, which come with a tap, hold one of Mr. Sparkles' moments, such as standing or no GPS, or meet them all in turn (ADR 0034).
 
 Every change keeps these invariants:
 
@@ -85,23 +98,24 @@ Every change keeps these invariants:
 - `src/data/`: tile decoder and parser, tile source, street graph. `tileUrl.ts` is the one place the tile URL lives.
 - `src/platform/`: the iPhone app's location, the demo walk, wake lock, storage, compass.
 - `src/map/`: style, GPU fog, shadows, seen memory, walker, follow camera, street names in their moon tints.
-- `src/ui/`: start screen, settings, walk stats and the share image, notices, Mr Sparkles the ghost light (or the moth or star the walker picks) and how he feels.
+- `src/ui/`: start screen, settings, walk stats and the share image, notices, Mr. Sparkles the ghost light (or the moth or star the walker picks) and how he feels.
 - `src/app/`: the controller.
-- `index.html`: the start screen with Mr Sparkles in the fog, its CSS and its scripts, inline.
+- `index.html`: the start screen with Mr. Sparkles in the fog, its CSS and its scripts, inline.
+- `landing-page/index.html` and `src/site/`: the website, its words and CSS inline, its walk drawn on a canvas from `city.json`; the iPhone app leaves it out.
 - `ios/`: the Xcode project and the native GPS plugin.
-- `scripts/make-icons.mjs` draws the app icons, the iPhone one too; `scripts/testflight.sh` uploads to TestFlight.
-- `docs/guide.md`: how to run, install and ship it, and how it works under the hood. `docs/adr/`: why.
+- `scripts/make-icons.mjs` draws the app icons, the iPhone one too; `scripts/make-walk-city.mjs` makes the website's `city.json`; `scripts/testflight.sh` uploads to TestFlight.
+- `docs/guide.md`: how to run, install and ship it, and how it works under the hood. `docs/brief.md`: what the app is, for whom, and how to write about it. `docs/adr/`: why.
 
 ## Commands
 
 - `npm run dev` serves the app at `localhost:5173`, where it is the demo: Start walks a scripted route without GPS and then never stops, with records apart from real walks.
-  `?sim=fast` walks it at 10× speed.
+  `?sim=fast` walks it at 10× speed, and `localhost:5173/landing-page/` is the website.
 - `npm test` runs the unit tests, `npm run typecheck` type-checks, `npm run build` does both and builds into `dist/`.
-- `npm run ios` builds, copies the web app into `ios/` and opens Xcode; `npm run ios:sync` only builds and copies.
+- `npm run ios` builds, copies the web app into `ios/` and opens Xcode; `npm run ios:sync` only builds and copies, without the website.
   Real GPS is tested only in the iPhone app, run from Xcode or installed from TestFlight.
 - `npm run ios:testflight` uploads a build to TestFlight with an App Store Connect API key from the environment (ADR 0016).
   `xcodebuild` resolves Swift packages in a sandbox of its own, so run it outside any other sandbox.
-- CI: `.github/workflows/ios.yml` tests and builds the iPhone app on every pull request, and uploads `main` to TestFlight on every push; `.github/workflows/ios-retry.yml` re-runs it when no Mac runner was free; `.github/workflows/pages.yml` deploys `main` to GitHub Pages as the public demo.
+- CI: `.github/workflows/ios.yml` tests and builds the iPhone app on every pull request, and uploads `main` to TestFlight on every push; `.github/workflows/ios-retry.yml` re-runs it when no Mac runner was free; `.github/workflows/pages.yml` deploys `main` to GitHub Pages as the public demo and the website.
 - Commit subjects and pull request titles are plain imperative sentences that say what changes for the walker, as `git log` shows.
 
 ## Code: lazy senior developer

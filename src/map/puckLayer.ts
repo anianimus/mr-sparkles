@@ -54,7 +54,7 @@ out vec4 o;
 void main() { o = texture(u_tex, v_uv) * u_alpha; }`;
 
 /**
- * You on the map, as Mr Sparkles the ghost light (ADR 0018), facing the way he goes on screen. Each
+ * You on the map, as Mr. Sparkles the ghost light (ADR 0018), facing the way he goes on screen. Each
  * frame he is drawn on a small canvas (ghost.ts) that goes to the GPU as a texture, drawn in the same
  * frame as the map (a DOM marker trails the map by a frame while the camera follows you, which reads
  * as jitter). Where you look shows in the fog's beam, not on him.
@@ -264,7 +264,7 @@ export class PuckLayer implements CustomLayerInterface {
         this.tex = null;
         this.gl = gl;
       } catch (e) {
-        console.error('Mr Sparkles: walker layer disabled', e);
+        console.error('Mr. Sparkles: walker layer disabled', e);
         this.broken = true;
         return;
       }
