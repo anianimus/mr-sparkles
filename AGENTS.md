@@ -66,7 +66,7 @@ Mr. Sparkles is a free iOS walking app where a little character with a flashligh
 It is preparing for launch, and `docs/brief.md` says who it is for.
 The city starts in fog, and every street you walk lights up in one of four moon tints, with its houses and its name, and stays lit (ADR 0019).
 It is one web app: in its native iPhone shell it records real walks, and in any browser it is a demo that walks a scripted loop through the West Village in New York and then wanders on, unlit streets first, for as long as it is open (ADR 0013, ADR 0021).
-A page of its own, `walk/`, is the website for ads: one short walk that says what the app does, then his face, close up, that tells about it and offers it (ADR 0036).
+A page of its own, `walk/`, is the website for ads: one short walk that shows what the app does, then his face, close up, that tells about it and offers it (ADR 0036).
 The demo reads nothing live from the phone: no location and no compass, so its beam follows the demo walk (ADR 0027).
 Once a street is lit, each demo walk wanders from the loop's start instead, and the demo's settings can clear its lit streets (ADR 0025).
 A demo walk only walks until buttons on the map, which come with a tap, hold one of Mr. Sparkles' moments, such as standing or no GPS, or meet them all in turn (ADR 0034).

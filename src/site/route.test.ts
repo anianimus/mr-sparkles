@@ -28,17 +28,4 @@ describe('the walk of the website', () => {
       expect(crossing, `${d} m along, at ${Math.round(x)}, ${Math.round(y)}`).toBeLessThanOrEqual(40);
     }
   });
-
-  it('writes each line along a street that is long and straight enough', () => {
-    let from = [...START];
-    for (const l of WALK) {
-      const [bx, by] = l.to.slice(-2);
-      if (l.says) {
-        expect(Math.hypot(bx - from[0], by - from[1]), l.street).toBeGreaterThan(200);
-        for (let i = 0; i < l.to.length; i += 2) expect(Math.sqrt(projSeg(l.to[i], l.to[i + 1], from[0], from[1], bx, by)[0]), l.street).toBeLessThan(6);
-      }
-      from = [bx, by];
-    }
-    expect(WALK.flatMap((l) => l.says ?? []).join(' ')).toBe('Walk a new street and your map lights up');
-  });
 });

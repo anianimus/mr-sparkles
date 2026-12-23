@@ -8,7 +8,7 @@ import { START, WALK } from './route';
 
 /**
  * The website (ADR 0036): the page is one walk. Scrolling walks Mr. Sparkles down a few blocks of the
- * demo city; streets and houses light as he passes, and two of the streets say what the app does.
+ * demo city, and streets and houses light as he passes.
  * Then the camera comes close until his face fills the screen, and the page tells about the app on his
  * colour.
  * Everything is one 2D canvas behind the page, drawn from city.json: no MapLibre and no requests.
@@ -29,8 +29,6 @@ const BEAM_M = 120;
 const BEAM_PX = 150;
 /** The store button takes this much of the foot of the last street's screen (CSS px). */
 const FOOT_PX = 98;
-/** Once lit, a line's words fade in over this long (s). */
-const WORDS_S = 1.3;
 /** In his 64-unit box (ghost.ts): his foot, the middle of his body and how far it reaches around, the middle of his face. */
 const FOOT_Y = 59, BODY_Y = 38, BODY_R = 10, FACE_X = 37.4, FACE_Y = 38.4;
 
@@ -66,13 +64,7 @@ const cum = cumulative(way);
 const LENGTH = cum[cum.length - 1];
 /** Each street of the walk, from where to where along it. */
 let corner = 0;
-const legs = WALK.map((l) => ({ ...l, from: cum[corner], to: cum[(corner += l.to.length / 2)], x0: 0, y0: 0, x1: 0, y1: 0, saidAt: Infinity }));
-for (const l of legs) {
-  [l.x0, l.y0] = pointAt(way, cum, l.from);
-  [l.x1, l.y1] = pointAt(way, cum, l.to);
-  // The words read from left to right, whichever way he walks.
-  if (l.x0 > l.x1) [l.x0, l.y0, l.x1, l.y1] = [l.x1, l.y1, l.x0, l.y0];
-}
+const legs = WALK.map((l) => ({ ...l, from: cum[corner], to: cum[(corner += l.to.length / 2)] }));
 
 // ---- The city ----
 
@@ -212,7 +204,6 @@ function thread(path: Path2D, hue: string, px: number): void {
 
 const LIT = HUES.map((hue) => mix('#302f58', hue, 0.13));
 const WINDOW = HUES.map((hue) => mix(hue, theme.house.window, 0.75));
-const WORDS = HUES.map((hue) => mix(hue, theme.map.name, 0.6));
 
 function drawHouses(view: number[], px: number, now: number, beam: Path2D): void {
   const seen = [...squares.values()].filter((q) => q.box[0] < view[2] && q.box[2] > view[0] && q.box[1] < view[3] && q.box[3] > view[1]);
@@ -270,26 +261,6 @@ function drawHouses(view: number[], px: number, now: number, beam: Path2D): void
   }
 }
 
-/** A line of copy under its street, as the street's name; drawn in CSS px around the street's middle. */
-function drawWords(text: string, length: number, hue: number, t: number, cap: number): void {
-  const font = (size: number) => `italic ${size}px 'Instrument Serif', Georgia, serif`;
-  c.font = font(100);
-  const size = Math.min(cap, (100 * Math.min(length * 0.9, w * 0.82)) / c.measureText(text).width);
-  c.font = font(size);
-  const width = c.measureText(text).width;
-  let x = -width / 2;
-  for (const word of text.split(/(?<= )/)) {
-    c.globalAlpha = ease((t - ((x + width / 2) / width) * 0.6) / 0.4);
-    c.lineWidth = size * 0.2;
-    c.strokeStyle = theme.fog.color + 'eb';
-    c.strokeText(word, x, size * 0.92);
-    c.fillStyle = WORDS[hue];
-    c.fillText(word, x, size * 0.92);
-    x += c.measureText(word).width;
-  }
-  c.globalAlpha = 1;
-}
-
 // ---- The walk ----
 
 /** How far along he is and how far he ever was (m), where he looks (rad) and which way he faces. */
@@ -301,15 +272,10 @@ let mouse: [number, number, number] | null = null, turnX = 0, turnY = 0;
 /** The moment he is in, the pose he eases from since it began, the pose drawn last and his hem. */
 let feeling: Feeling = 'walk', feltAt = 0, from: Pose | null = null, last: Pose | null = null, sway = 0;
 
-/**
- * The map with its light and its words, (x, z) of it at (fx, fy) on the screen, `scale` CSS px to a
- * metre; `words` is how much of the lines still shows, 1 all.
- */
-function drawCity(now: number, x: number, z: number, fx: number, fy: number, scale: number, words: number): void {
+/** The map with its light, (x, z) of it at (fx, fy) on the screen, `scale` CSS px to a metre. */
+function drawCity(now: number, x: number, z: number, fx: number, fy: number, scale: number): void {
   const px = 1 / scale, view = [x - fx * px, z - fy * px, x + (w - fx) * px, z + (h - fy) * px];
-  const onMap = () => c.setTransform(ratio * scale, 0, 0, ratio * scale, ratio * (fx - x * scale), ratio * (fy - z * scale));
-  const onScreen = (mx: number, my: number) => c.setTransform(ratio, 0, 0, ratio, ratio * (fx + (mx - x) * scale), ratio * (fy + (my - z) * scale));
-  onMap();
+  c.setTransform(ratio * scale, 0, 0, ratio * scale, ratio * (fx - x * scale), ratio * (fy - z * scale));
   c.lineCap = c.lineJoin = 'round';
   c.strokeStyle = 'rgba(60,58,110,0.28)';
   c.lineWidth = 11;
@@ -335,22 +301,13 @@ function drawCity(now: number, x: number, z: number, fx: number, fy: number, sca
   c.fillStyle = light;
   c.fill(beam);
   c.globalCompositeOperation = 'source-over';
-
-  for (const l of legs) {
-    if (!l.says || now < l.saidAt || words <= 0) continue;
-    onScreen((l.x0 + l.x1) / 2, (l.y0 + l.y1) / 2);
-    c.rotate(Math.atan2(l.y1 - l.y0, l.x1 - l.x0));
-    c.scale(scale / zoom, scale / zoom);
-    const lastOne = l === legs[legs.length - 1];
-    drawWords(l.says, Math.hypot(l.x1 - l.x0, l.y1 - l.y0) * zoom, l.hue, Math.min((now - l.saidAt) / WORDS_S, words), Math.min((narrow() ? 58 : 92) * (lastOne ? 1.5 : 1), h * 0.2));
-  }
 }
 
 function frame(ms: number): void {
   requestAnimationFrame(frame);
   const now = ms / 1000;
   // Nothing moves but his float: half the frames will do (ADR 0008).
-  const busy = scrollY !== drawnY || now - movedAt < Math.max(LIGHT_S, WORDS_S) + 0.4;
+  const busy = scrollY !== drawnY || now - movedAt < LIGHT_S + 0.4;
   if (drawnAt >= 0 && !busy && now - drawnAt < 0.03) return;
   if (startAt < 0) startAt = now;
   const dt = drawnAt < 0 ? 0 : Math.min(0.05, now - drawnAt);
@@ -365,10 +322,7 @@ function frame(ms: number): void {
   at = lerp(at, goal, toward(0.002, dt));
   if (Math.abs(goal - at) < 0.05) at = goal;
   if (at !== was) movedAt = now;
-  for (const l of legs) {
-    if (far < l.to && at >= l.to - 0.5) claimAt = now;
-    if (l.says && l.saidAt === Infinity && at > lerp(l.from, l.to, 0.1)) l.saidAt = now;
-  }
+  for (const l of legs) if (far < l.to && at >= l.to - 0.5) claimAt = now;
   far = Math.max(far, at);
   while (next < passing.length && passing[next].house.passed <= far) {
     const { house, square } = passing[next++];
@@ -389,12 +343,6 @@ function frame(ms: number): void {
     const [ax, ay] = pointAt(way, cum, at + d);
     cx += ax / 10;
     cy += ay / 10;
-  }
-  // Along a street that speaks, the camera leans to its middle, so its words fit; a phone needs that most.
-  for (const l of legs) {
-    if (!l.says || at < l.from) continue;
-    const t = (at - l.from) / (l.to - l.from), lastOne = l === legs[legs.length - 1], out = lastOne ? 1 : ease((1.3 - t) / 0.3);
-    cx = lerp(cx, (l.x0 + l.x1) / 2, (narrow() ? (lastOne ? 0.84 : 0.7) : 0.4) * ease(t / 0.3) * out);
   }
   // On a wide screen he starts to the right of the headline.
   if (!narrow()) cx -= ((1 - walked) * w * 0.2) / zoom;
@@ -421,7 +369,7 @@ function frame(ms: number): void {
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.fillStyle = near < 1 ? theme.fog.color : theme.puck.body;
   c.fillRect(0, 0, canvas.width, canvas.height);
-  if (near < 1) drawCity(now, x, z, bodyX, bodyY + foot, zoom * Math.sqrt(big / size), 1 - near * 4);
+  if (near < 1) drawCity(now, x, z, bodyX, bodyY + foot, zoom * Math.sqrt(big / size));
 
   // How he feels: glad at the end of each street, still when the page stands still, then asleep.
   // Close up he stays awake, dizzy from a tap and glad about a hand on the store button.
@@ -485,8 +433,6 @@ sized.observe(about);
 resize();
 // From here on his colour comes from the canvas, and his words wait for it.
 root.classList.add('drawn');
-// A canvas asks for a font only once it draws with it: have it before the first line.
-void document.fonts.load("italic 58px 'Instrument Serif'");
 requestAnimationFrame(frame);
 
 // ---- The store buttons ----

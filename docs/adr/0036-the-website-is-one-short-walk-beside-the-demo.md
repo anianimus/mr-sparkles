@@ -7,7 +7,7 @@ Status: accepted
 The owner wants a website for ads, where people meet the game and download the iPhone app.
 It has to follow the look of the app, be simple and creative, say with few words what the app is for, and not look like a page that sells software.
 The public address showed only the demo (ADR 0013), which is the app's own start screen: it neither says what the app is for nor offers the app.
-Out of five prototypes the owner picked the one where the page is a walk, and asked twice for a shorter one, which now ends on the second street that speaks.
+Out of five prototypes the owner picked the one where the page is a walk, and asked twice for a shorter one.
 Then the owner asked for the close-up of another prototype at its end: his face fills the screen, the page takes his colour, and a few words about the app stand on it.
 A first version told all of the brief there; the owner loved the close-up and found the text too long, so it is one screen now.
 The app is not in the App Store yet, and the page needs its button already.
@@ -19,7 +19,7 @@ The demo's root address is linked from the README, and the root page is also the
 - The page is one walk, and then his face.
   - Scrolling walks Mr. Sparkles 1 km through the demo city, along Jane, Greenwich, Bank, West 4th and Perry Streets.
   - Streets and houses light as he passes and stay lit; scrolling back walks him back.
-  - The copy is what the app does, in two lines written on the map as the names of lit streets: "Walk a new street", "and your map lights up".
+  - The map carries no copy: two lit streets once said what the app does, which only repeated the first screen, so the owner had them removed.
   - The first screen says what this is to someone who has never heard of it, before any charm: "Light up your city as you walk", then "A walking app for exploring your own city. The map starts dark. Every street you walk lights up and stays lit."
     An earlier version never said that this is a walking app: a cold read of it could not rule out a game, a safety app or a city guide.
   - Past the last street the camera comes close until his body covers the screen, which takes his colour, and his face goes to its place in the page: beside his words on a wide screen, above them on a phone.
@@ -41,11 +41,11 @@ The demo's root address is linked from the README, and the root page is also the
 
 - An ad can link to a page that says what the app does and offers it, and links to the demo keep working.
 - The page has no analytics (ADR 0001), so it cannot tell which ad brought a visitor; only the ad network and the App Store count.
-- The two lines carry the message for people who see the page, and the same words are in the page as text for screen readers.
+- The first screen and the close-up carry every word, as plain text that screen readers read too; the walk between them only shows what they say.
 - What he tells is plain text in `walk/index.html`: without the script it stands on his colour under the walk.
   That colour is in the page's CSS and in `src/theme.ts`, and `src/site/route.test.ts` fails when the two differ.
 - `city.json` is a snapshot: the page shows the demo city as it was when the script last ran, and only that script changes it.
 - The website and the demo share the ghost and the palette, so on the web those load as a chunk of their own beside the app's; the iPhone app's build has one input and keeps its one chunk.
-- `src/site/route.test.ts` fails when the walk leaves the stored streets or a line of copy has no long, straight street to lie on.
+- `src/site/route.test.ts` fails when the walk leaves the stored streets.
 - Nothing checks that the page stays out of the iPhone app, or that the store links change on launch day; review holds both.
   Nothing checks that the close-up fits one screen either: look at it on a small phone after a change to its words.
