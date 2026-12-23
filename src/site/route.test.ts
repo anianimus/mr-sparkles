@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import page from '../../walk/index.html?raw';
 import { cumulative, pointAt, projSeg } from '../data/tileParse';
+import { nightTheme } from '../theme';
 import city from './city.json';
 import { START, WALK } from './route';
 
@@ -12,6 +14,11 @@ const offStreet = (x: number, y: number) => {
 };
 
 describe('the walk of the website', () => {
+  it('ends on a page in his own colours, which the canvas paints too', () => {
+    expect(page).toContain(`--him: ${nightTheme.puck.body};`);
+    expect(page).toContain(`--eye: ${nightTheme.puck.eye};`);
+  });
+
   it('stays on the stored streets, but for the 40 m square it crosses on Bank Street', () => {
     const pts = [...START, ...WALK.flatMap((l) => l.to)], cum = cumulative(pts);
     let crossing = 0;

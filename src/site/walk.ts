@@ -2,13 +2,15 @@ import { cumulative, pointAt, projSeg, slice } from '../data/tileParse';
 import { clamp } from '../geo/geo';
 import { hex3 } from '../map/gl';
 import { nightTheme as theme } from '../theme';
-import { CLAIM_S, drawWalker, type Feeling, mixPose, poseAt, type Pose, SLEEP_S } from '../ui/ghost';
+import { CLAIM_S, drawFace, drawWalker, type Feeling, mixPose, poseAt, type Pose, SLEEP_S, TAP_S } from '../ui/ghost';
 import city from './city.json';
 import { START, WALK } from './route';
 
 /**
  * The website (ADR 0036): the page is one walk. Scrolling walks Mr. Sparkles down a few blocks of the
  * demo city; streets and houses light as he passes, and two of the streets say what the app does.
+ * Then the camera comes close until his face fills the screen, and the page tells about the app on his
+ * colour.
  * Everything is one 2D canvas behind the page, drawn from city.json: no MapLibre and no requests.
  * The headline, the store buttons and the CSS are in walk/index.html, which paints first.
  */
@@ -25,10 +27,12 @@ const SQUARE_M = 160;
 const BEAM_HALF = 0.44;
 const BEAM_M = 120;
 const BEAM_PX = 150;
-/** The page's last lines and its store button take this much of the last screen (CSS px). */
-const FOOT_PX = 187;
+/** The store button takes this much of the foot of the last street's screen (CSS px). */
+const FOOT_PX = 98;
 /** Once lit, a line's words fade in over this long (s). */
 const WORDS_S = 1.3;
+/** In his 64-unit box (ghost.ts): his foot, the middle of his body and how far it reaches around, the middle of his face. */
+const FOOT_Y = 59, BODY_Y = 38, BODY_R = 10, FACE_X = 37.4, FACE_Y = 38.4;
 
 const HUES = theme.fog.hues;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -173,15 +177,23 @@ function buildHouse(h: House): void {
 // ---- The canvas ----
 
 const canvas = document.querySelector<HTMLCanvasElement>('.stage')!;
-const hero = document.querySelector<HTMLElement>('.hero')!;
+const root = document.documentElement;
+const part = (name: string) => document.querySelector<HTMLElement>(name)!;
+const hero = part('.hero'), walk = part('.way'), about = part('.about');
+/** Where his face goes close up: in his first words, and on a phone again at the foot of the page. */
+const places = [...document.querySelectorAll<HTMLElement>('.face')];
+const tint = document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!;
 const c = canvas.getContext('2d')!;
-/** The canvas in CSS px and its pixel ratio; CSS px per metre; how tall the first screen is. */
-let w = 0, h = 0, ratio = 1, zoom = 1, first = 0;
+/** The canvas in CSS px and its pixel ratio; CSS px per metre; how tall the first screen is; how far the page is scrolled where the walk ends, where he is all there is to see, and at its foot. */
+let w = 0, h = 0, ratio = 1, zoom = 1, first = 0, end = 0, close = 0, footY = 0;
 const resize = () => {
   ratio = Math.min(2, devicePixelRatio || 1);
   w = canvas.clientWidth;
   h = canvas.clientHeight;
   first = hero.clientHeight;
+  end = walk.offsetTop + walk.offsetHeight - h;
+  close = lerp(end, about.offsetTop, 0.86);
+  footY = root.scrollHeight - innerHeight;
   zoom = clamp(w / 560, 1.45, 2.5);
   canvas.width = Math.round(w * ratio);
   canvas.height = Math.round(h * ratio);
@@ -284,22 +296,70 @@ function drawWords(text: string, length: number, hue: number, t: number, cap: nu
 /** How far along he is and how far he ever was (m), where he looks (rad) and which way he faces. */
 let at = 0, far = 0, look = Math.PI, facing = -1;
 let next = 0;
-let startAt = -1, drawnAt = -1, movedAt = 0, claimAt = -Infinity;
+let startAt = -1, drawnAt = -1, drawnY = 0, movedAt = 0, claimAt = -Infinity, tapAt = -Infinity;
+/** Where the mouse is and since when (s), and how far his face turns to it, -1..1. */
+let mouse: [number, number, number] | null = null, turnX = 0, turnY = 0;
 /** The moment he is in, the pose he eases from since it began, the pose drawn last and his hem. */
 let feeling: Feeling = 'walk', feltAt = 0, from: Pose | null = null, last: Pose | null = null, sway = 0;
+
+/**
+ * The map with its light and its words, (x, z) of it at (fx, fy) on the screen, `scale` CSS px to a
+ * metre; `words` is how much of the lines still shows, 1 all.
+ */
+function drawCity(now: number, x: number, z: number, fx: number, fy: number, scale: number, words: number): void {
+  const px = 1 / scale, view = [x - fx * px, z - fy * px, x + (w - fx) * px, z + (h - fy) * px];
+  const onMap = () => c.setTransform(ratio * scale, 0, 0, ratio * scale, ratio * (fx - x * scale), ratio * (fy - z * scale));
+  const onScreen = (mx: number, my: number) => c.setTransform(ratio, 0, 0, ratio, ratio * (fx + (mx - x) * scale), ratio * (fy + (my - z) * scale));
+  onMap();
+  c.lineCap = c.lineJoin = 'round';
+  c.strokeStyle = 'rgba(60,58,110,0.28)';
+  c.lineWidth = 11;
+  c.stroke(streets);
+  c.strokeStyle = theme.map.ghost + '1a';
+  c.lineWidth = 1.2 * px;
+  c.stroke(streets);
+  c.strokeStyle = HUES[0] + '17';
+  c.lineWidth = 34;
+  c.stroke(trace(slice(way, cum, 0, far)));
+
+  const reach = Math.min(BEAM_M, BEAM_PX * px), beam = new Path2D();
+  beam.moveTo(x, z);
+  beam.arc(x, z, reach, look - BEAM_HALF, look + BEAM_HALF);
+  beam.closePath();
+  drawHouses(view, px, now, beam);
+  for (const l of legs) if (far > l.from) thread(trace(slice(way, cum, l.from, Math.min(l.to, far))), HUES[l.hue], px);
+  const light = c.createRadialGradient(x, z, 0, x, z, reach);
+  light.addColorStop(0, theme.fog.beam + 'd9');
+  light.addColorStop(0.65, theme.fog.beam + '6b');
+  light.addColorStop(1, theme.fog.beam + '00');
+  c.globalCompositeOperation = 'screen';
+  c.fillStyle = light;
+  c.fill(beam);
+  c.globalCompositeOperation = 'source-over';
+
+  for (const l of legs) {
+    if (!l.says || now < l.saidAt || words <= 0) continue;
+    onScreen((l.x0 + l.x1) / 2, (l.y0 + l.y1) / 2);
+    c.rotate(Math.atan2(l.y1 - l.y0, l.x1 - l.x0));
+    c.scale(scale / zoom, scale / zoom);
+    const lastOne = l === legs[legs.length - 1];
+    drawWords(l.says, Math.hypot(l.x1 - l.x0, l.y1 - l.y0) * zoom, l.hue, Math.min((now - l.saidAt) / WORDS_S, words), Math.min((narrow() ? 58 : 92) * (lastOne ? 1.5 : 1), h * 0.2));
+  }
+}
 
 function frame(ms: number): void {
   requestAnimationFrame(frame);
   const now = ms / 1000;
   // Nothing moves but his float: half the frames will do (ADR 0008).
-  const busy = now - movedAt < Math.max(LIGHT_S, WORDS_S) + 0.4;
+  const busy = scrollY !== drawnY || now - movedAt < Math.max(LIGHT_S, WORDS_S) + 0.4;
   if (drawnAt >= 0 && !busy && now - drawnAt < 0.03) return;
   if (startAt < 0) startAt = now;
   const dt = drawnAt < 0 ? 0 : Math.min(0.05, now - drawnAt);
   drawnAt = now;
+  drawnY = scrollY;
 
   // Where he is: his first steps, then as far as the page is scrolled.
-  const end = document.documentElement.scrollHeight - h, y = Math.max(0, scrollY);
+  const y = Math.max(0, scrollY);
   const lead = LEAD_M * (calm.matches ? 1 : ease((now - startAt - 0.5) / LEAD_S));
   const goal = Math.max(lead, lerp(LEAD_M, LENGTH, clamp(y / (end * 0.97), 0, 1)) * (y > 0 ? 1 : 0));
   const was = at;
@@ -339,51 +399,35 @@ function frame(ms: number): void {
   }
   // On a wide screen he starts to the right of the headline.
   if (!narrow()) cx -= ((1 - walked) * w * 0.2) / zoom;
-  const fx = w / 2, fy = lerp(first * (narrow() ? 0.72 : 0.74), lerp(h / 2, (h - FOOT_PX) / 2, done), walked);
-  const px = 1 / zoom, view = [cx - fx * px, cy - fy * px, cx + (w - fx) * px, cy + (h - fy) * px];
-  const onMap = () => c.setTransform(ratio * zoom, 0, 0, ratio * zoom, ratio * (fx - cx * zoom), ratio * (fy - cy * zoom));
-  const onScreen = (mx: number, my: number) => c.setTransform(ratio, 0, 0, ratio, ratio * (fx + (mx - cx) * zoom), ratio * (fy + (my - cy) * zoom));
+  const midY = lerp(first * (narrow() ? 0.72 : 0.74), lerp(h / 2, (h - FOOT_PX) / 2, done), walked);
+
+  // Past the last street it comes close, until his body is wider than the screen.
+  const near = clamp((y - end) / (close - end), 0, 1), k = calm.matches ? 0 : ease(near);
+  const size = (narrow() ? 74 : 92) / 64, full = Math.hypot(w, h) / 2 / BODY_R, big = size * (full / size) ** k;
+  const foot = (FOOT_Y - BODY_Y) * size;
+  // His face keeps to his body until it is as big as it gets, then only his body grows, and `t` of
+  // the way his face goes to its place in the page. While the page is still below, it waits there.
+  const again = places[1].getBoundingClientRect(), place = again.height && again.top < h ? again : places[0].getBoundingClientRect();
+  const faceBig = Math.min(place.width / 16, place.height / 13), t = near === 1 ? 1 : ease(Math.log(big / faceBig) / Math.log(full / faceBig));
+  const faceX = place.left + place.width / 2, faceY = place.top - Math.max(0, about.getBoundingClientRect().top) + place.height / 2;
+  const offX = (FACE_X - 32) * facing * Math.min(big, faceBig), offY = (FACE_Y - BODY_Y) * Math.min(big, faceBig);
+  const bodyX = lerp(w / 2 + (x - cx) * zoom, lerp(faceX - offX, w / 2, t), k);
+  const bodyY = lerp(midY + (z - cy) * zoom - foot, lerp(faceY - offY, h / 2, t), k);
+  if (root.classList.contains('him') !== near > 0.9) {
+    root.classList.toggle('him', near > 0.9);
+    tint.content = near > 0.9 ? theme.puck.body : theme.fog.color;
+  }
+  root.classList.toggle('near', near > 0.02);
 
   c.setTransform(1, 0, 0, 1, 0, 0);
-  c.fillStyle = theme.fog.color;
+  c.fillStyle = near < 1 ? theme.fog.color : theme.puck.body;
   c.fillRect(0, 0, canvas.width, canvas.height);
-  onMap();
-  c.lineCap = c.lineJoin = 'round';
-  c.strokeStyle = 'rgba(60,58,110,0.28)';
-  c.lineWidth = 11;
-  c.stroke(streets);
-  c.strokeStyle = theme.map.ghost + '1a';
-  c.lineWidth = 1.2 * px;
-  c.stroke(streets);
-  c.strokeStyle = HUES[0] + '17';
-  c.lineWidth = 34;
-  c.stroke(trace(slice(way, cum, 0, far)));
-
-  const reach = Math.min(BEAM_M, BEAM_PX * px), beam = new Path2D();
-  beam.moveTo(x, z);
-  beam.arc(x, z, reach, look - BEAM_HALF, look + BEAM_HALF);
-  beam.closePath();
-  drawHouses(view, px, now, beam);
-  for (const l of legs) if (far > l.from) thread(trace(slice(way, cum, l.from, Math.min(l.to, far))), HUES[l.hue], px);
-  const light = c.createRadialGradient(x, z, 0, x, z, reach);
-  light.addColorStop(0, theme.fog.beam + 'd9');
-  light.addColorStop(0.65, theme.fog.beam + '6b');
-  light.addColorStop(1, theme.fog.beam + '00');
-  c.globalCompositeOperation = 'screen';
-  c.fillStyle = light;
-  c.fill(beam);
-  c.globalCompositeOperation = 'source-over';
-
-  for (const l of legs) {
-    if (!l.says || now < l.saidAt) continue;
-    onScreen((l.x0 + l.x1) / 2, (l.y0 + l.y1) / 2);
-    c.rotate(Math.atan2(l.y1 - l.y0, l.x1 - l.x0));
-    const lastOne = l === legs[legs.length - 1];
-    drawWords(l.says, Math.hypot(l.x1 - l.x0, l.y1 - l.y0) * zoom, l.hue, (now - l.saidAt) / WORDS_S, Math.min((narrow() ? 58 : 92) * (lastOne ? 1.5 : 1), h * 0.2));
-  }
+  if (near < 1) drawCity(now, x, z, bodyX, bodyY + foot, zoom * Math.sqrt(big / size), 1 - near * 4);
 
   // How he feels: glad at the end of each street, still when the page stands still, then asleep.
-  const kind: Feeling = now - claimAt < CLAIM_S ? 'claim' : now - movedAt < 0.4 ? 'walk' : now - movedAt < SLEEP_S ? 'still' : 'sleep';
+  // Close up he stays awake, dizzy from a tap and glad at the foot of the page.
+  const kind: Feeling = now - tapAt < TAP_S ? 'tap' : near > 0.3 ? (y > footY - h * 0.35 ? 'claim' : 'walk')
+    : now - claimAt < CLAIM_S ? 'claim' : now - movedAt < 0.4 ? 'walk' : now - movedAt < SLEEP_S ? 'still' : 'sleep';
   if (kind !== feeling) {
     from = last;
     feeling = kind;
@@ -393,15 +437,55 @@ function frame(ms: number): void {
   if (from && now - feltAt < 0.3) last = mixPose(from, last, ease((now - feltAt) / 0.3));
   sway += calm.matches ? 0 : last.hemSpeed * dt;
   if (Math.abs(Math.cos(look)) > 0.25) facing = Math.sign(Math.cos(look));
-  const size = (narrow() ? 74 : 92) / 64;
-  onScreen(x, z);
-  c.scale(size * facing, size);
-  c.translate(-32, -59);
-  drawWalker(c, 'ghost', last, Math.sin(sway), theme.puck);
+  if (near < 1) {
+    // He settles as the camera comes close.
+    const pose = mixPose(last, poseAt(feeling, now - feltAt, now, true), Math.min(1, k * 4));
+    c.setTransform(ratio, 0, 0, ratio, ratio * bodyX, ratio * bodyY);
+    c.scale(big * facing, big);
+    c.translate(-32, -BODY_Y);
+    drawWalker(c, 'ghost', big > faceBig ? { ...pose, face: [] } : pose, Math.sin(sway), theme.puck);
+  }
+  if (calm.matches && near > 0) {
+    // With reduced motion nothing comes close: his colour fades in.
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalAlpha = near;
+    c.fillStyle = theme.puck.body;
+    c.fillRect(0, 0, canvas.width, canvas.height);
+    c.globalAlpha = 1;
+  }
+  if (big > faceBig || near === 1) drawCloseUp(now, dt, t, faceBig, lerp(bodyX + offX, faceX, t), lerp(bodyY + offY, faceY, t));
 }
 
-new ResizeObserver(resize).observe(canvas);
+/** His face alone, its middle at (x, y) and `s` CSS px to a unit; `t` of its blush and the light in his eyes shows. */
+function drawCloseUp(now: number, dt: number, t: number, s: number, x: number, y: number): void {
+  // He looks at the mouse, and around him when it rests.
+  const idle = !mouse || now - mouse[2] > 3;
+  const toX = calm.matches ? 0 : idle ? Math.sin(now * 0.7) * 0.8 : clamp((mouse![0] - x) / (w * 0.4), -1, 1);
+  const toY = calm.matches ? 0 : idle ? Math.sin(now * 0.43) * 0.5 : clamp((mouse![1] - y) / (h * 0.4), -1, 1);
+  turnX = lerp(turnX, toX * t, toward(0.01, dt));
+  turnY = lerp(turnY, toY * t, toward(0.01, dt));
+  c.setTransform(ratio, 0, 0, ratio, ratio * x, ratio * y);
+  c.scale(s * facing, s);
+  c.translate(-FACE_X + turnX * 0.9 * facing, -FACE_Y + turnY * 0.8);
+  const spot = (color: string, alpha: number, cx: number, cy: number, rx: number, ry: number) => {
+    c.globalAlpha = alpha * t;
+    c.fillStyle = color;
+    c.beginPath();
+    c.ellipse(cx, cy, rx, ry, 0, 0, 7);
+    c.fill();
+    c.globalAlpha = 1;
+  };
+  if (feeling !== 'claim') for (const cx of [32.3, 42.5]) spot(theme.puck.rose, 0.6, cx, 40.2, 1.5, 0.85);
+  drawFace(c, poseAt(feeling, now - feltAt, now, true).face, theme.puck);
+  if (feeling === 'walk' && now % 3.3 > 0.13) for (const cx of [34.7, 40.1]) spot('#ffffff', 1, cx + (0.45 + turnX * 0.3) * facing, 35.2 + turnY * 0.3, 0.42, 0.55);
+}
+
+const sized = new ResizeObserver(resize);
+sized.observe(canvas);
+sized.observe(about);
 resize();
+// From here on his colour comes from the canvas, and his words wait for it.
+root.classList.add('drawn');
 // A canvas asks for a font only once it draws with it: have it before the first line.
 void document.fonts.load("italic 58px 'Instrument Serif'");
 requestAnimationFrame(frame);
@@ -419,6 +503,10 @@ for (const a of document.querySelectorAll<HTMLAnchorElement>('.store[data-soon]'
     say.querySelector('a')!.focus({ preventScroll: true });
   });
 }
+for (const place of places) place.addEventListener('click', () => (tapAt = performance.now() / 1000));
+addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'mouse') mouse = [e.clientX, e.clientY, performance.now() / 1000];
+});
 const hush = (e: Event) => {
   if (e instanceof KeyboardEvent ? e.key === 'Escape' : !say.contains(e.target as Node)) say.hidden = true;
 };

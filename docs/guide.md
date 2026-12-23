@@ -20,6 +20,7 @@ In the repository's *Settings → Pages*, set *Source* to **GitHub Actions** onc
 ## The website
 
 **https://anianimus.github.io/mr-sparkles/walk/** is the page for ads (ADR 0036): scrolling walks Mr. Sparkles down a few blocks of the demo city, and two lit streets say what the app does.
+Then the camera comes close until his face fills the screen, and he tells about the app.
 Run `npm run dev` and open **http://localhost:5173/walk/**.
 
 - The words and the store buttons are in `walk/index.html`; the streets he walks and what they say are in `src/site/route.ts`, and `src/site/walk.ts` draws them.
@@ -27,7 +28,7 @@ Run `npm run dev` and open **http://localhost:5173/walk/**.
   `node scripts/make-walk-city.mjs` makes it again from the tiles that `src/data/tileUrl.ts` names.
 - The words follow `docs/brief.md` (ADR 0038).
 - The app is not in the App Store yet, so the store buttons say "Coming soon", and a tap offers the demo walk.
-  On launch day, give both store links in `walk/index.html` the app's App Store address, drop their `data-soon` and put Apple's badge in them, as the comment there shows.
+  On launch day, give the three store links in `walk/index.html` the app's App Store address, drop their `data-soon` and put Apple's badge in them, as the comment there shows.
 
 ## The iPhone app
 
