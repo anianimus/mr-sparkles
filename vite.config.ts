@@ -32,7 +32,7 @@ function bootValuesInHtml(): Plugin {
   };
 }
 
-// BASE_PATH is "/walking-game/" on GitHub Pages, "/" everywhere else.
+// BASE_PATH is "/<repository name>/" on GitHub Pages, "/" everywhere else.
 export default defineConfig({
   base: process.env.BASE_PATH || '/',
   plugins: [bootValuesInHtml()],

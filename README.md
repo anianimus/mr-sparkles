@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://annvaskovska.github.io/walking-game/?sim=fast"><img src="https://img.shields.io/badge/Try_the_demo_walk-000?style=for-the-badge" alt="Try the demo walk" height="40"></a>
+  <a href="https://anianimus.github.io/mr-sparkles/?sim=fast"><img src="https://img.shields.io/badge/Try_the_demo_walk-000?style=for-the-badge" alt="Try the demo walk" height="40"></a>
 </p>
 
 <p align="center">
@@ -90,7 +90,7 @@ Share makes a picture of your lit streets and numbers on the phone, without the 
 **On iPhone**, the app records real walks, with the screen locked too.
 [Run it from Xcode](docs/guide.md#run-it-from-xcode) with a free Apple Account.
 
-**In any browser**, **https://annvaskovska.github.io/walking-game/?sim=fast** is a demo: the walker walks a loop through the West Village in New York at 10× speed, then goes on to streets that are still dark.
+**In any browser**, **https://anianimus.github.io/mr-sparkles/?sim=fast** is a demo: the walker walks a loop through the West Village in New York at 10× speed, then goes on to streets that are still dark.
 The demo does not read your location or your compass.
 
 # Use
@@ -123,7 +123,7 @@ The stack: TypeScript and Vite, MapLibre GL with custom WebGL layers, OpenFreeMa
 You need Node 22 or later.
 
 ```sh
-git clone https://github.com/annvaskovska/walking-game && cd walking-game
+git clone https://github.com/anianimus/mr-sparkles && cd mr-sparkles
 npm ci
 npm run dev        # http://localhost:5173
 ```
