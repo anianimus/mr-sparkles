@@ -19,11 +19,12 @@ The demo's root address is linked from the README, and the root page is also the
 - The page is one walk, and then his face.
   - Scrolling walks Mr. Sparkles 1 km through the demo city, along Jane, Greenwich, Bank, West 4th and Perry Streets.
   - Streets and houses light as he passes and stay lit; scrolling back walks him back.
-  - The copy is what the app does, in two lines written on the map as the names of lit streets: "Take a new street", "and it lights up".
-  - The first screen names the reason and the partner, as the brief does (ADR 0038): "Light up your city", then "There's more of it than your usual route. Walk it with Mr. Sparkles, one street at a time."
+  - The copy is what the app does, in two lines written on the map as the names of lit streets: "Walk a new street", "and your map lights up".
+  - The first screen says what this is to someone who has never heard of it, before any charm: "Light up your city as you walk", then "A walking app for exploring your own city. The map starts dark. Every street you walk lights up and stays lit."
+    An earlier version never said that this is a walking app: a cold read of it could not rule out a game, a safety app or a city guide.
   - Past the last street the camera comes close until his body covers the screen, which takes his colour, and his face goes to its place in the page: beside his words on a wide screen, above them on a phone.
     He looks at the mouse, is dizzy from a tap and glad about a hand on the store button; with reduced motion his colour fades in instead.
-  - There he says little, all of it from the brief (ADR 0038): "I can only go where you go", why he wants to explore, and what the app costs, needs and keeps.
+  - There he says little, all of it from the brief (ADR 0038): "I can only go where you go", that he moves on the map when you walk, and what the app costs, needs and keeps.
     His face, these words and the store button share one screen on every phone and desktop, so nothing more goes there.
   - There are no feature cards, no menu and no second page.
 - `walk/index.html` holds the headline, the store button and the CSS, so they show before any script runs, as in ADR 0007.
