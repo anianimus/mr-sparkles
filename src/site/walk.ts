@@ -180,12 +180,12 @@ const canvas = document.querySelector<HTMLCanvasElement>('.stage')!;
 const root = document.documentElement;
 const part = (name: string) => document.querySelector<HTMLElement>(name)!;
 const hero = part('.hero'), walk = part('.way'), about = part('.about');
-/** Where his face goes close up: in his first words, and on a phone again at the foot of the page. */
-const places = [...document.querySelectorAll<HTMLElement>('.face')];
+/** Where his face goes close up. */
+const face = part('.face');
 const tint = document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!;
 const c = canvas.getContext('2d')!;
-/** The canvas in CSS px and its pixel ratio; CSS px per metre; how tall the first screen is; how far the page is scrolled where the walk ends, where he is all there is to see, and at its foot. */
-let w = 0, h = 0, ratio = 1, zoom = 1, first = 0, end = 0, close = 0, footY = 0;
+/** The canvas in CSS px and its pixel ratio; CSS px per metre; how tall the first screen is; how far the page is scrolled where the walk ends and where he is all there is to see. */
+let w = 0, h = 0, ratio = 1, zoom = 1, first = 0, end = 0, close = 0;
 const resize = () => {
   ratio = Math.min(2, devicePixelRatio || 1);
   w = canvas.clientWidth;
@@ -193,7 +193,6 @@ const resize = () => {
   first = hero.clientHeight;
   end = walk.offsetTop + walk.offsetHeight - h;
   close = lerp(end, about.offsetTop, 0.86);
-  footY = root.scrollHeight - innerHeight;
   zoom = clamp(w / 560, 1.45, 2.5);
   canvas.width = Math.round(w * ratio);
   canvas.height = Math.round(h * ratio);
@@ -407,7 +406,7 @@ function frame(ms: number): void {
   const foot = (FOOT_Y - BODY_Y) * size;
   // His face keeps to his body until it is as big as it gets, then only his body grows, and `t` of
   // the way his face goes to its place in the page. While the page is still below, it waits there.
-  const again = places[1].getBoundingClientRect(), place = again.height && again.top < h ? again : places[0].getBoundingClientRect();
+  const place = face.getBoundingClientRect();
   const faceBig = Math.min(place.width / 16, place.height / 13), t = near === 1 ? 1 : ease(Math.log(big / faceBig) / Math.log(full / faceBig));
   const faceX = place.left + place.width / 2, faceY = place.top - Math.max(0, about.getBoundingClientRect().top) + place.height / 2;
   const offX = (FACE_X - 32) * facing * Math.min(big, faceBig), offY = (FACE_Y - BODY_Y) * Math.min(big, faceBig);
@@ -425,8 +424,8 @@ function frame(ms: number): void {
   if (near < 1) drawCity(now, x, z, bodyX, bodyY + foot, zoom * Math.sqrt(big / size), 1 - near * 4);
 
   // How he feels: glad at the end of each street, still when the page stands still, then asleep.
-  // Close up he stays awake, dizzy from a tap and glad at the foot of the page.
-  const kind: Feeling = now - tapAt < TAP_S ? 'tap' : near > 0.3 ? (y > footY - h * 0.35 ? 'claim' : 'walk')
+  // Close up he stays awake, dizzy from a tap and glad about a hand on the store button.
+  const kind: Feeling = now - tapAt < TAP_S ? 'tap' : near > 0.3 ? (about.querySelector('.store:hover, .store:focus-visible, .say:not([hidden])') ? 'claim' : 'walk')
     : now - claimAt < CLAIM_S ? 'claim' : now - movedAt < 0.4 ? 'walk' : now - movedAt < SLEEP_S ? 'still' : 'sleep';
   if (kind !== feeling) {
     from = last;
@@ -503,7 +502,7 @@ for (const a of document.querySelectorAll<HTMLAnchorElement>('.store[data-soon]'
     say.querySelector('a')!.focus({ preventScroll: true });
   });
 }
-for (const place of places) place.addEventListener('click', () => (tapAt = performance.now() / 1000));
+face.addEventListener('click', () => (tapAt = performance.now() / 1000));
 addEventListener('pointermove', (e) => {
   if (e.pointerType === 'mouse') mouse = [e.clientX, e.clientY, performance.now() / 1000];
 });

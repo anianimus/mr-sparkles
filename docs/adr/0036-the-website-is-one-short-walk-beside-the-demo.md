@@ -8,7 +8,8 @@ The owner wants a website for ads, where people meet the game and download the i
 It has to follow the look of the app, be simple and creative, say with few words what the app is for, and not look like a page that sells software.
 The public address showed only the demo (ADR 0013), which is the app's own start screen: it neither says what the app is for nor offers the app.
 Out of five prototypes the owner picked the one where the page is a walk, and asked twice for a shorter one, which now ends on the second street that speaks.
-Then the owner asked for the close-up of another prototype at its end: his face fills the screen, the page takes his colour, and everything about the app stands on it.
+Then the owner asked for the close-up of another prototype at its end: his face fills the screen, the page takes his colour, and a few words about the app stand on it.
+A first version told all of the brief there; the owner loved the close-up and found the text too long, so it is one screen now.
 The app is not in the App Store yet, and the page needs its button already.
 The demo's root address is linked from the README, and the root page is also the iPhone app's start screen (ADR 0002), so the website cannot take its place.
 
@@ -19,10 +20,11 @@ The demo's root address is linked from the README, and the root page is also the
   - Scrolling walks Mr. Sparkles 1 km through the demo city, along Jane, Greenwich, Bank, West 4th and Perry Streets.
   - Streets and houses light as he passes and stay lit; scrolling back walks him back.
   - The copy is what the app does, in two lines written on the map as the names of lit streets: "Take a new street", "and it lights up".
-  - The first screen names the reason and the partner, as the brief does (ADR 0038): "Light up your city", then "There's more of it than your usual route. Walk it with Mr. Sparkles and his flashlight, one street at a time."
-  - Past the last street the camera comes close until his body covers the screen, which takes his colour, and his face goes to its place in the page: beside his words on a wide screen, above them on a phone and again at the foot.
-    He looks at the mouse, is dizzy from a tap and glad at the foot of the page; with reduced motion his colour fades in instead.
-  - There he tells about the app himself, with the facts of the brief (ADR 0038) and no others: "I can only go where you go", how a walk goes, the reason to turn left, who made him, and what the app costs, needs and keeps.
+  - The first screen names the reason and the partner, as the brief does (ADR 0038): "Light up your city", then "There's more of it than your usual route. Walk it with Mr. Sparkles, one street at a time."
+  - Past the last street the camera comes close until his body covers the screen, which takes his colour, and his face goes to its place in the page: beside his words on a wide screen, above them on a phone.
+    He looks at the mouse, is dizzy from a tap and glad about a hand on the store button; with reduced motion his colour fades in instead.
+  - There he says little, all of it from the brief (ADR 0038): "I can only go where you go", why he wants to explore, and what the app costs, needs and keeps.
+    His face, these words and the store button share one screen on every phone and desktop, so nothing more goes there.
   - There are no feature cards, no menu and no second page.
 - `walk/index.html` holds the headline, the store button and the CSS, so they show before any script runs, as in ADR 0007.
   `src/site/walk.ts` draws the walk on one 2D canvas, without MapLibre, with the app's own ghost (`src/ui/ghost.ts`) and palette (`src/theme.ts`).
@@ -45,3 +47,4 @@ The demo's root address is linked from the README, and the root page is also the
 - The website and the demo share the ghost and the palette, so on the web those load as a chunk of their own beside the app's; the iPhone app's build has one input and keeps its one chunk.
 - `src/site/route.test.ts` fails when the walk leaves the stored streets or a line of copy has no long, straight street to lie on.
 - Nothing checks that the page stays out of the iPhone app, or that the store links change on launch day; review holds both.
+  Nothing checks that the close-up fits one screen either: look at it on a small phone after a change to its words.
