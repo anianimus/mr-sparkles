@@ -12,7 +12,7 @@ import { START, WALK } from './route';
  * Then the camera comes close until his face fills the screen, and the page tells about the app on his
  * colour.
  * Everything is one 2D canvas behind the page, drawn from city.json: no MapLibre and no requests.
- * The headline, the store buttons and the CSS are in walk/index.html, which paints first.
+ * The headline, the store buttons and the CSS are in landing-page/index.html, which paints first.
  */
 
 /** He walks this far by himself when the page opens, then as far as it is scrolled (m). */

@@ -41,7 +41,7 @@ export default defineConfig(({ mode }) => ({
     chunkSizeWarningLimit: 1300,
     target: 'es2022',
     // The website is a page beside the app, and the iPhone app (`--mode ios`) leaves it out (ADR 0036).
-    rolldownOptions: { input: mode === 'ios' ? ['index.html'] : ['index.html', 'walk/index.html'] },
+    rolldownOptions: { input: mode === 'ios' ? ['index.html'] : ['index.html', 'landing-page/index.html'] },
   },
   // .context/ holds design prototypes; edits there must not reload the app.
   server: { host: true, watch: { ignored: ['**/.context/**', '**/.malini/**'] } },

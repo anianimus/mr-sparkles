@@ -15,7 +15,7 @@ The demo's root address is linked from the README, and the root page is also the
 
 ## Decision
 
-- The website is a page of its own at `walk/`, `https://anianimus.github.io/mr-sparkles/walk/`, built with the app (`walk/index.html`, a second input in `vite.config.ts`); the demo stays at the root.
+- The website is a page of its own at `landing-page/`, `https://anianimus.github.io/mr-sparkles/landing-page/`, built with the app (`landing-page/index.html`, a second input in `vite.config.ts`); the demo stays at the root.
 - The page is one walk, and then his face.
   - Scrolling walks Mr. Sparkles 1 km through the demo city, along Jane, Greenwich, Bank, West 4th and Perry Streets.
   - Streets and houses light as he passes and stay lit; scrolling back walks him back.
@@ -27,14 +27,14 @@ The demo's root address is linked from the README, and the root page is also the
   - There he says little, all of it from the brief (ADR 0038): "I can only go where you go", that he moves on the map when you walk, and what the app costs, needs and keeps.
     His face, these words and the store button share one screen on every phone and desktop, so nothing more goes there.
   - There are no feature cards, no menu and no second page.
-- `walk/index.html` holds the headline, the store button and the CSS, so they show before any script runs, as in ADR 0007.
+- `landing-page/index.html` holds the headline, the store button and the CSS, so they show before any script runs, as in ADR 0007.
   `src/site/walk.ts` draws the walk on one 2D canvas, without MapLibre, with the app's own ghost (`src/ui/ghost.ts`) and palette (`src/theme.ts`).
 - The city is a file in git, `src/site/city.json`: the streets and house outlines around the walk, in decimetres.
   `scripts/make-walk-city.mjs` makes it from the public map tiles of the demo city that `src/data/tileUrl.ts` names, with the app's own parser.
   The page then loads less than a tenth of what the live tiles weigh, and asks no other host for anything.
   It credits OpenStreetMap and OpenMapTiles at its end.
 - Until the app is in the App Store, each store button says "Coming soon, free on the App Store", links to the demo walk and is marked `data-soon`: a tap shows his bubble, which offers the demo walk.
-  On launch day, the three links in `walk/index.html` get the store's address and Apple's badge (`walk/badge.svg`), and lose the mark.
+  On launch day, the three links in `landing-page/index.html` get the store's address and Apple's badge (`landing-page/badge.svg`), and lose the mark.
 - The iPhone app does not carry the website: `npm run ios:sync` builds with `--mode ios`, which leaves the page out.
 
 ## Consequences
@@ -42,7 +42,7 @@ The demo's root address is linked from the README, and the root page is also the
 - An ad can link to a page that says what the app does and offers it, and links to the demo keep working.
 - The page has no analytics (ADR 0001), so it cannot tell which ad brought a visitor; only the ad network and the App Store count.
 - The first screen and the close-up carry every word, as plain text that screen readers read too; the walk between them only shows what they say.
-- What he tells is plain text in `walk/index.html`: without the script it stands on his colour under the walk.
+- What he tells is plain text in `landing-page/index.html`: without the script it stands on his colour under the walk.
   That colour is in the page's CSS and in `src/theme.ts`, and `src/site/route.test.ts` fails when the two differ.
 - `city.json` is a snapshot: the page shows the demo city as it was when the script last ran, and only that script changes it.
 - The website and the demo share the ghost and the palette, so on the web those load as a chunk of their own beside the app's; the iPhone app's build has one input and keeps its one chunk.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import page from '../../walk/index.html?raw';
+import page from '../../landing-page/index.html?raw';
 import { cumulative, pointAt, projSeg } from '../data/tileParse';
 import { nightTheme } from '../theme';
 import city from './city.json';
