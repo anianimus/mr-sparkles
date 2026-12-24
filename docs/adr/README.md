@@ -9,7 +9,7 @@ An accepted record is never rewritten, only superseded.
 | [0001](0001-walks-stay-on-the-device.md) | Walks stay on the device in IndexedDB, with a few boot values in `localStorage`; only tile requests leave the phone |
 | [0002](0002-the-iphone-app-is-the-web-app-in-a-capacitor-shell.md) | The iPhone app is the same build in Capacitor; Swift GPS journals numbered fixes that the web view replays in order |
 | [0003](0003-one-tile-download-feeds-the-map-and-the-street-graph.md) | One OpenFreeMap z14 download per tile feeds MapLibre and a worker that parses the street graph and the houses |
-| [0004](0004-only-real-walking-lights-streets.md) | Only filtered GPS steps light: 35 m accuracy, a walking speed cap, glitches dropped, the walked-along match, no taps |
+| [0004](0004-only-real-walking-lights-streets.md) | Only filtered GPS steps light: 35 m accuracy, a walking speed cap, glitches dropped, no taps (how a walk is matched to streets is in 0039) |
 | [0005](0005-pieces-and-blocks-are-the-units-that-light.md) | 20 m pieces light at 40% (6 m), blocks up to 160 m unlock at half (8 m), shapes matched again after map updates |
 | [0006](0006-the-fog-is-one-gpu-layer-with-a-separate-seen-memory.md) | One MapLibre custom layer: a half-resolution light mask, wall shadow wedges, and a CPU-painted z17 seen raster |
 | [0007](0007-the-first-paint-comes-from-index-html-alone.md) | The start screen, its CSS and a boot script that prefetches tiles and the worker are inline; the fonts ship with the app and are preloaded |
@@ -44,3 +44,4 @@ An accepted record is never rewritten, only superseded.
 | [0036](0036-the-website-is-one-short-walk-beside-the-demo.md) | The website for ads is its own page at `landing-page/`, beside the demo: scrolling walks Mr. Sparkles through a stored piece of the demo city, where streets light up as he passes, then his face fills the screen and he tells about the app on his own colour; its store button offers the demo until launch, and the iPhone app leaves the page out |
 | [0037](0037-one-phrase-is-never-written-here.md) | One phrase the owner does not want is never written in this repository: a lit street "stays lit"; `src/words.test.ts` fails on it, and only the records from before keep it |
 | [0038](0038-the-copy-follows-one-brief.md) | Every text a walker or a visitor reads follows the owner's brief, `docs/brief.md`, and the name is "Mr. Sparkles", with the dot; `src/words.test.ts` fails without it |
+| [0039](0039-a-walk-is-one-unbroken-line.md) | The whole walk is matched to connected streets, not each step alone, so it lights one line without holes; a silence counts as walked up to 300 m at 2 m/s, and the holes of earlier walks are mended when their streets load |

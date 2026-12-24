@@ -1,6 +1,8 @@
 import { CONFIG } from '../config';
-import { clamp, distanceM, expandBBox, projectOnPolylineM } from '../geo/geo';
+import { bboxOfCoords, clamp, polylineLengthM } from '../geo/geo';
 import type { Block, Blocks } from './blocks';
+import { PathMatch } from './pathMatch';
+import type { Leg } from './streetNet';
 import type { Piece } from './types';
 
 /** Flat track of walked segments, as saved with an active walk: [aLon, aLat, bLon, bLat, radius, ...]. */
@@ -8,37 +10,39 @@ export const SEG_STRIDE = 5;
 
 type WalkCfg = Pick<
   typeof CONFIG,
-  | 'walkAlongRadiusM' | 'walkAlongFactor' | 'walkAlongMinM' | 'parallelTieM'
-  | 'sideNearRoadM' | 'blockUnlockFraction' | 'blockMinCoverM' | 'pieceLightFraction' | 'pieceMinCoverM'
+  | 'walkAlongRadiusM' | 'matchDetourM' | 'matchHopCost' | 'matchSureCost' | 'matchLagM' | 'matchOffM' | 'matchBridgeM'
+  | 'joinM' | 'linkM'
+  | 'blockUnlockFraction' | 'blockMinCoverM' | 'pieceLightFraction' | 'pieceMinCoverM'
 >;
-
-interface Candidate {
-  block: Block;
-  /** Worst lateral distance of the step's two ends (metres). */
-  distM: number;
-  /** The stretch of the block the step advanced along, in metres from the block's start. */
-  fromM: number;
-  toM: number;
-}
 
 /** What a walked step lit. */
 export interface Walked {
   /** Blocks it completed: all their pieces light, with their houses and name. */
   blocks: Block[];
-  /** Pieces it lit on their own, in blocks that are not complete yet. */
+  /**
+   * Pieces it lit on their own: in blocks that are not complete yet, and the short lines (`JOIN`)
+   * walked from one street to the next where the map has none.
+   */
   pieces: Piece[];
 }
 
+/** `hw` of a piece that is no part of a street, but the line walked between two. */
+export const JOIN = 'join';
+/** A gap or a stretch shorter than this (m) does not show in the lit line. */
+export const SHOWS_M = 2;
+
 /**
- * The "walked along it" rule. Each good GPS step is matched to the street it follows — close,
- * parallel, and advancing along it — rather than to everything within a radius.
+ * The "walked along it" rule. The walk is followed along the streets as a whole (`PathMatch`), so
+ * the streets it lights are one unbroken line, and a street it only crosses, or one that runs
+ * beside it, stays dark.
  *
  * What you walk lights as you walk it: the walked length is kept per block, measured along the
  * whole block so no step is lost where two pieces meet, and every ~20 m piece lights once a good
- * part of it is walked. At about half a block's length the rest of the block lights too.
+ * part of it is walked, or once the walk went on through it to another street. At about half a
+ * block's length the rest of the block lights too.
  *
  * A walk replayed after a reload, or after streets arrive late, lights the same streets:
- * `add` only depends on the segments and the loaded blocks, never on call order.
+ * the result only depends on the segments and the loaded blocks.
  */
 export class WalkAlong {
   /** Per block: walked intervals along it, sorted and merged, in metres from its start. */
@@ -46,80 +50,76 @@ export class WalkAlong {
   private unlocked = new Set<string>();
   /** Pieces already reported on their own. */
   private litPieces = new Set<string>();
+  /** Pieces the walk went through, from one street to another. */
+  private through = new Set<string>();
+  /** The block the walk is on, since where along it, and where it is now. */
+  private on: { block: Block; fromM: number; toM: number } | null = null;
+  private path: PathMatch;
 
   constructor(
-    private blocks: Blocks,
+    blocks: Blocks,
     private isUnlocked: (block: Block) => boolean = () => false,
     private cfg: WalkCfg = CONFIG,
-  ) {}
+  ) {
+    this.path = new PathMatch(blocks, cfg);
+  }
 
   /**
-   * Add one walked step a→b and return what it lit, each block and piece once.
-   * `radiusM` is the GPS-derived search radius; the rule never matches farther than
-   * `walkAlongRadiusM`.
+   * Add one walked step a→b, with the GPS error `radiusM`, and return what it lit, each block and
+   * piece once. Where the walk could be on two streets, that waits for the steps after it.
    */
   add(aLon: number, aLat: number, bLon: number, bLat: number, radiusM: number): Walked {
+    return this.light(this.path.step(aLon, aLat, bLon, bLat, radiusM));
+  }
+
+  /** The walk is over: what its last steps lit. */
+  finish(): Walked {
+    return this.light(this.path.finish());
+  }
+
+  /** Blocks were loaded that this walk has not touched yet. */
+  blocksChanged(): void {
+    this.path.blocksChanged();
+  }
+
+  /** What the walk lit by going along these legs. */
+  private light(legs: Leg[]): Walked {
     const out: Walked = { blocks: [], pieces: [] };
-    const stepM = distanceM(aLon, aLat, bLon, bLat);
-    if (stepM < 0.05) return out;
-    const radius = Math.min(radiusM, this.cfg.walkAlongRadiusM);
-    const box = expandBBox(
-      [Math.min(aLon, bLon), Math.min(aLat, bLat), Math.max(aLon, bLon), Math.max(aLat, bLat)],
-      radius,
-    );
-    const minAlongM = Math.max(this.cfg.walkAlongMinM, this.cfg.walkAlongFactor * stepM);
-    // Where a block doubles back on itself, the two ends of a step can land on different arms.
-    const maxAlongM = stepM * 1.5 + 2;
-
-    const passing: Candidate[] = [];
-    for (const block of this.blocks.index.query(box)) {
-      if (block.kind === 'side') continue;
-      const from = projectOnPolylineM(aLon, aLat, block.coords);
-      const to = projectOnPolylineM(bLon, bLat, block.coords);
-      if (from.distM > radius || to.distM > radius) continue;
-      const alongM = Math.abs(to.alongM - from.alongM);
-      if (alongM < minAlongM || alongM > maxAlongM) continue;
-      passing.push({
-        block,
-        distM: Math.max(from.distM, to.distM),
-        fromM: Math.min(from.alongM, to.alongM),
-        toM: Math.max(from.alongM, to.alongM),
-      });
-    }
-    if (!passing.length) return out;
-
-    // Only the street you are actually on: a parallel street a few metres farther was not walked.
-    let nearest = Infinity;
-    for (const c of passing) if (c.distM < nearest) nearest = c.distM;
-    const kept = passing.filter((c) => c.distM <= nearest + this.cfg.parallelTieM);
-
-    // A footway running right beside a road you are also following is that road's sidewalk,
-    // even when OSM did not tag it as one. Named paths and cycleways stay in their own right.
-    const roads = kept.filter((c) => c.block.kind === 'road');
-    const walked = kept.filter((c) => {
-      const b = c.block;
-      if (b.kind !== 'path' || b.name) return true;
-      if (b.hw !== 'footway' && b.hw !== 'path' && b.hw !== 'steps') return true;
-      return !roads.some((r) => Math.abs(r.distM - c.distM) <= this.cfg.sideNearRoadM);
-    });
-
-    for (const c of walked) {
-      const block = c.block;
-      if (this.unlocked.has(block.id) || this.isUnlocked(block)) {
-        this.unlocked.add(block.id);
+    const touched = new Set<Block>();
+    for (const l of legs) {
+      if (this.on && (l.join || l.block !== this.on.block)) {
+        this.leave(this.on);
+        touched.add(this.on.block);
+        this.on = null;
+      }
+      if (l.join) {
+        const p = joinPiece(l.join, l.block);
+        if (p.len < SHOWS_M || this.litPieces.has(p.id)) continue;
+        this.litPieces.add(p.id);
+        out.pieces.push(p);
         continue;
       }
-      const intervals = this.addCoverage(block, c.fromM, c.toM);
+      if (this.on && Math.abs(this.on.toM - l.fromM) < 0.5) this.on.toM = l.toM;
+      else this.on = { ...l };
+      this.addCoverage(l.block, l.fromM, l.toM);
+      touched.add(l.block);
+    }
+    for (const block of touched) {
+      if (this.unlocked.has(block.id)) continue;
+      const intervals = this.coverage.get(block.id) ?? [];
       let coveredM = 0;
       const fresh: Piece[] = [];
       let startM = 0;
       for (const p of block.pieces) {
         const walkedM = overlapM(intervals, startM, startM + p.len);
         coveredM += walkedM;
-        if (walkedM >= this.pieceNeededM(p) && !this.litPieces.has(p.id)) fresh.push(p);
+        // The way is measured on a flat plane, the pieces on the globe: a hair apart.
+        const enough = walkedM >= this.pieceNeededM(p) - 0.05 || this.through.has(p.id);
+        if (enough && !this.litPieces.has(p.id)) fresh.push(p);
         startM += p.len;
       }
-      if (coveredM >= this.neededM(block)) {
+      // A block lit before may still have dark pieces (`relightFraction`): those light one by one.
+      if (coveredM >= this.neededM(block) - 0.05 && !this.isUnlocked(block)) {
         this.unlocked.add(block.id);
         out.blocks.push(block);
         continue;
@@ -130,6 +130,11 @@ export class WalkAlong {
       }
     }
     return out;
+  }
+
+  /** The walk goes on from a block to another street: no piece it went through stays dark. */
+  private leave(on: { block: Block; fromM: number; toM: number }): void {
+    for (const p of piecesAlong(on.block, on.fromM, on.toM)) this.through.add(p.id);
   }
 
   /** Replay saved segments (reload mid-walk, or streets that arrived late). */
@@ -161,7 +166,7 @@ export class WalkAlong {
   }
 
   /** Add a walked interval to a block, keeping the union so backtracking never double-counts. */
-  private addCoverage(block: Block, a: number, b: number): [number, number][] {
+  private addCoverage(block: Block, a: number, b: number): void {
     const lo = clamp(Math.min(a, b), 0, block.lenM);
     const hi = clamp(Math.max(a, b), 0, block.lenM);
     let intervals = this.coverage.get(block.id);
@@ -169,7 +174,7 @@ export class WalkAlong {
       intervals = [];
       this.coverage.set(block.id, intervals);
     }
-    if (hi - lo < 0.05) return intervals;
+    if (hi - lo < 0.05) return;
     let i = 0;
     while (i < intervals.length && intervals[i][0] < lo) i++;
     intervals.splice(i, 0, [lo, hi]);
@@ -180,7 +185,6 @@ export class WalkAlong {
       else merged.push([it[0], it[1]]);
     }
     this.coverage.set(block.id, merged);
-    return merged;
   }
 }
 
@@ -193,4 +197,22 @@ function overlapM(intervals: [number, number][], lo: number, hi: number): number
     sum += Math.min(b, hi) - Math.max(a, lo);
   }
   return sum;
+}
+
+/** The pieces of a block that a way along it from `a` to `b` metres goes through. */
+export function piecesAlong(block: Block, a: number, b: number): Piece[] {
+  const way: [number, number][] = [[Math.min(a, b), Math.max(a, b)]];
+  let startM = 0;
+  return block.pieces.filter((p) => overlapM(way, startM, (startM += p.len)) > SHOWS_M);
+}
+
+/** The line walked between two streets, as a piece in the tint of the street it leads to. */
+export function joinPiece(join: number[], to: Block): Piece {
+  const coords = join.map((v) => Math.round(v * 1e6) / 1e6);
+  // The same either way along it.
+  const ends = [coords.slice(0, 2).join(), coords.slice(-2).join()].sort();
+  return {
+    id: `j${ends.join(':')}`, way: to.name ?? to.way, idx: 0, name: null, hw: JOIN, kind: 'path',
+    len: polylineLengthM(coords), coords, bbox: bboxOfCoords(coords),
+  };
 }

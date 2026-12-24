@@ -120,19 +120,26 @@ The app asks only for *While Using* permission: a walk you started counts as usi
   Each walkable way is cut into ~20 m pieces; pieces between two junctions form a **block** (capped at 160 m), the unit that unlocks.
   Footways are judged along their length: a stretch running beside a road is that road's sidewalk and the rest of the path stays; crossings and piers never light on their own.
 - **Walked along it.**
-  A good GPS step only lights the street it is actually following.
-  Both ends of the step must be within 20 m of the street, the step must run alongside it rather than across it, and only the nearest parallel street is considered, so walking past a side street does not light it.
-  The search reaches as far as the GPS accuracy, and never less than 15 m: a sidewalk plus the error a phone has between tall houses.
-  Good GPS fixes (≤ 35 m accuracy, no impossible jumps, not faster than walking) are joined into segments first.
+  Good GPS fixes (≤ 35 m accuracy, no impossible jumps, not faster than walking) are joined into steps first.
+  Then the walk is matched to the streets as a whole, not step by step (`src/core/pathMatch.ts`): GPS drifts by the width of a street, so one step alone cannot say which side of it you are on.
+  Each position may belong to any street within 25 m, and the likeliest way through all of them, along streets that connect, is where you walked.
+  So a walk lights one unbroken line, and a side street you pass or a path beside the road stays dark.
+  Where the map has no street, as on a square, the line you walked lights itself.
+  A street lights once no other way is likely, about 10 m behind you with a good signal and at most 40 m along the way; ending the walk lights the rest.
+  Without a usable fix for more than 20 s, the walk goes on over the gap only up to 300 m and at 2 m/s or less; anything else may have been a ride.
 - **What you walk lights.**
   Walked stretches accumulate along each block without double-counting backtracks, measured along the whole block so no step is lost where two pieces meet.
   Each ~20 m piece lights as soon as 40% of it (at least 6 m) is walked, so a street you walk only part of still shows where you went.
+  A piece you walked through on the way to another street always lights.
 - **Whole-block unlocks.**
   Once about half a block (and at least 8 m) has been walked, the rest of the block lights too.
   Houses within 20 m of anything lit light their windows.
   Each piece keeps a visit count (once per walk) for future heat colouring.
   If streets load late (offline), the walk's track is kept and replayed once they arrive.
   Streets lit before a map update are matched again by their shape.
+- **Mended walks.**
+  Before ADR 0039, a walk could light in dashes.
+  When their streets load, `src/core/mend.ts` closes the holes: up to 150 m of dark street between two lit ends that lit within 5 minutes of each other, at walking pace.
 - **Smooth walker.**
   GPS fixes go through a small Kalman filter, and the walker glides between them on a damped spring, so it never hops; the camera follows it every frame.
   Standing still, the walker (and so the camera) holds still until GPS noise puts its target more than a pixel away.

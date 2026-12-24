@@ -1,18 +1,21 @@
 import { CONFIG } from '../config';
 import type { Block } from '../core/blocks';
 import { newFilterState, stepFilter, type FilterState } from '../core/gpsFilter';
+import { mend } from '../core/mend';
 import { Motion } from '../core/motion';
 import { Progress, toStoredHouse, toStoredLit } from '../core/progress';
 import { RideSignal } from '../core/rideSignal';
 import { Stand } from '../core/stand';
 import { estimateSteps, formatDistance, formatDurationWords } from '../core/stats';
 import type { Building, Fix, LitHouse, LitPiece, Piece, WalkRecord } from '../core/types';
-import { WalkAlong, type Walked } from '../core/walkAlong';
+import { JOIN, WalkAlong, type Walked } from '../core/walkAlong';
 import { SightController } from './sightController';
 import { StreetGraph } from '../data/graph';
 import { TileSource, type GraphTile } from '../data/tiles';
 import { POS_KEY, WALKING_KEY, refreshTemplate } from '../data/tileUrl';
-import { distanceM, expandBBox, polylineDistanceM, projectOnPolylineM, type BBox } from '../geo/geo';
+import {
+  bboxIntersects, bboxOfCoords, distanceM, expandBBox, parseCellKey, polylineDistanceM, projectOnPolylineM, tileToBBox, type BBox,
+} from '../geo/geo';
 import { pageTime } from '../map/fog/fogLayer';
 import { LONG_AGO } from '../map/fog/geometry';
 import { EARTH_CIRCUMFERENCE_M } from '../map/gl';
@@ -185,6 +188,10 @@ export async function startApp(): Promise<void> {
   let revealTimer = 0;
   let sessionTimer = 0;
   let litTimer = 0;
+  let replayTimer = 0;
+  let mendTimer = 0;
+  /** Where streets arrived since the last look for holes in the lit lines. */
+  const toMend: BBox[] = [];
   let namesTimer = 0;
   let seenTimer = 0;
   let posSavedAt = 0;
@@ -241,12 +248,16 @@ export async function startApp(): Promise<void> {
 
   // ---- What you lit so far ----
   const storage = await openStorage(sim ? 'wanderlight-ny' : undefined);
-  const [litRecords, walkRecords, houseRecords, saved] = await Promise.all([
+  const [litRecords, walkRecords, houseRecords, saved, solid] = await Promise.all([
     storage.getAll<LitPiece>('lit'),
     storage.getAll<WalkRecord>('walks'),
     storage.getAll<LitHouse>('houses'),
     storage.get<ActiveSession>('meta', 'activeSession'),
+    storage.get<number>('meta', 'solidSince'),
   ]);
+  // From this app version on, a walk lights whole lines; what lit before may have holes (ADR 0039).
+  const solidSince = solid ?? Date.now();
+  if (!solid) void storage.set('solidSince', solidSince);
   progress.load(litRecords);
   progress.loadHouses(houseRecords);
   walks = walkRecords.sort((a, b) => a.startedAt - b.startedAt);
@@ -259,7 +270,9 @@ export async function startApp(): Promise<void> {
   refreshNames(true);
   ready = true;
   // Tiles that arrived while the records loaded.
-  relight([...graph.blocks.values()]);
+  const early = [...graph.blocks.values()];
+  relight(early);
+  if (early.length) mendSoon(bboxOfCoords(early.flatMap((b) => b.bbox)));
   if (start) tiles.ensureAround(start.lon, start.lat);
 
   /** The demo as on a first open: its records, its last place and its walk's place go, then a reload. */
@@ -373,11 +386,51 @@ export async function startApp(): Promise<void> {
     relight(added);
     sight.tileArrived();
     queueSeen();
+    const { x, y, z } = parseCellKey(t.key);
+    const area = expandBBox(tileToBBox(x, y, z), CONFIG.mendMaxM);
+    mendSoon(area);
     if (!session) return;
-    // The walk so far, over streets that just arrived.
+    walkAlong?.blocksChanged();
+    // The walk so far, over streets that just arrived where it went; once for tiles that come together.
+    const walked = segsBBox(session.segs);
+    if (walked && bboxIntersects(walked, area) && !replayTimer) replayTimer = window.setTimeout(replayWalk, 250);
+    lightLateHouses(t.houses);
+  }
+
+  function replayWalk(): void {
+    clearTimeout(replayTimer);
+    replayTimer = 0;
+    if (!session) return;
     walkAlong = newWalkAlong();
     light(walkAlong.replay(session.segs));
-    lightLateHouses(t.houses);
+  }
+
+  function mendSoon(area: BBox): void {
+    toMend.push(area);
+    if (!mendTimer) mendTimer = window.setTimeout(mendWalks, 500);
+  }
+
+  /** Closes the holes in the lines of walks from before walks lit whole lines (ADR 0039). */
+  function mendWalks(): void {
+    mendTimer = 0;
+    let changed = false;
+    for (const area of toMend.splice(0)) {
+      for (const { pieces, beside } of mend(progress, graph.blocks, area, solidSince)) {
+        changed = true;
+        const res = progress.apply(pieces, beside.lastWalk, beside.litAt);
+        const houses: LitHouse[] = [];
+        for (const p of res.newPieces) {
+          view.fog.addPiece(p);
+          houses.push(...progress.applyHouses(graph.housesNear(p.coords, p.bbox, CONFIG.houseRadiusM), '', beside.litAt));
+        }
+        for (const h of houses) view.fog.addHouse(h, LONG_AGO);
+        sight.housesLit(houses);
+        queue(res.changed, houses);
+      }
+    }
+    if (!changed) return;
+    refreshNames();
+    view.repaint();
   }
 
   /**
@@ -458,8 +511,13 @@ export async function startApp(): Promise<void> {
     let changed = false;
     for (const piece of pieces) {
       if (progress.isLit(piece.id)) continue;
-      const res = progress.apply([piece], session.id, now);
       const blockId = graph.blocks.blockOf(piece.id)?.id ?? '';
+      // Lit before under another id: an older map's piece, or the line between two streets of another walk.
+      if (
+        (piece.hw === JOIN || litBlocks.has(blockId)) &&
+        progress.coverage(piece.coords, piece.bbox).fraction >= CONFIG.relightFraction
+      ) continue;
+      const res = progress.apply([piece], session.id, now);
       res.newHouses = progress.applyHouses(
         graph.housesNear(piece.coords, piece.bbox, CONFIG.houseRadiusM), blockId, now,
       );
@@ -679,6 +737,8 @@ export async function startApp(): Promise<void> {
 
   async function endWalk(showSummary = true): Promise<void> {
     if (!session) return;
+    if (replayTimer) replayWalk();
+    if (walkAlong) light(walkAlong.finish());
     const s = session;
     session = null;
     walkAlong = null;
@@ -869,14 +929,15 @@ export async function startApp(): Promise<void> {
 
   // The iPhone app may have recorded more of the walk than the page saved (screen locked).
   const lastFixT = saved ? Math.max(saved.lastFix?.t ?? 0, (await provider.lastFixTime?.(saved.id)) ?? 0) : 0;
-  if (saved && lastFixT && provider.now() - lastFixT > STALE_WALK_MS) {
-    session = saved;
-    await endWalk(false);
-  } else if (saved) {
-    // Carry on with the walk the page was closed in.
+  if (saved) {
     session = saved;
     session.newHouses ??= 0;
-    walkAlong = newWalkAlong();
+    replayWalk();
+  }
+  if (saved && lastFixT && provider.now() - lastFixT > STALE_WALK_MS) {
+    await endWalk(false);
+  } else if (session) {
+    // Carry on with the walk the page was closed in.
     writeLocal(key(WALKING_KEY), '1');
     splash.hide();
     beginTracking(session);

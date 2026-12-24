@@ -5,7 +5,7 @@ import type { Fix } from './types';
 type Cfg = Pick<
   typeof CONFIG,
   | 'maxAccuracyM' | 'radiusFactor' | 'radiusMinM' | 'radiusMaxM' | 'walkMaxSpeedMps'
-  | 'jumpMaxSpeedMps' | 'speedWindowMs' | 'minWindowMs' | 'gapResetMs' | 'gapResetMinM'
+  | 'jumpMaxSpeedMps' | 'speedWindowMs' | 'minWindowMs' | 'gapWalkMaxM' | 'gapWalkMaxMps'
   | 'rejectStreakReset' | 'minMoveMinM' | 'minMoveMaxM'
 >;
 
@@ -60,11 +60,12 @@ export function stepFilter(
 
   const d = distanceM(anchor.lon, anchor.lat, fix.lon, fix.lat);
 
-  if (dt > cfg.gapResetMs && d > cfg.gapResetMinM) {
+  const hopSpeed = d / (dt / 1000);
+
+  // After a silence the speed window is empty, so this hop alone must tell a walk from a ride.
+  if (dt > cfg.speedWindowMs && (d > cfg.gapWalkMaxM || hopSpeed > cfg.gapWalkMaxMps)) {
     return { state: { anchor: fix, recent: [fix], rejects: 0 }, verdict: { kind: 'anchor', reason: 'gap' } };
   }
-
-  const hopSpeed = d / (dt / 1000);
   const noise = anchor.acc + fix.acc;
   if (hopSpeed > cfg.jumpMaxSpeedMps && d > noise) {
     const rejects = state.rejects + 1;

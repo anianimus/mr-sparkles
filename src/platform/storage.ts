@@ -7,7 +7,7 @@
  * - `lit`, `houses`: streets and houses you walked (gold);
  * - `seen`: the seen memory, one z17 raster tile per record (`{ key, data: Uint8Array }`);
  * - `seenHouses`, `places`: houses and landmarks you have seen (moonlit, labelled);
- * - `walks`, `meta`: walk records and the walk in progress.
+ * - `walks`, `meta`: walk records, the walk in progress, and since when walks light whole lines.
  */
 export type StoreName = 'lit' | 'walks' | 'houses' | 'seen' | 'seenHouses' | 'places' | 'meta';
 

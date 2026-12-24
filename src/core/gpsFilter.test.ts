@@ -100,6 +100,11 @@ describe('stepFilter', () => {
     expect(verdicts[1]).toEqual({ kind: 'anchor', reason: 'gap' });
   });
 
+  it('walks on through a silence at walking pace, but not at the pace of a tram', () => {
+    expect(run([fix(0, 0, 0), fix(130, 0, 90)]).verdicts[1].kind).toBe('walk');
+    expect(run([fix(0, 0, 0), fix(130, 0, 40)]).verdicts[1]).toEqual({ kind: 'anchor', reason: 'gap' });
+  });
+
   it('rejects duplicate timestamps', () => {
     const { verdicts } = run([fix(0, 0, 10), fix(5, 0, 10)]);
     expect(verdicts[1]).toEqual({ kind: 'reject', reason: 'duplicate' });

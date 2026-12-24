@@ -72,7 +72,7 @@ In the settings you set how far the beam reaches (70 to 150 m) and how wide it i
 
 You cannot tap a street to light it.
 The app ignores inaccurate fixes, sudden jumps, and anything faster than a fast walk, such as a bike, a tram or a car.
-A step lights only the street it follows, so you do not light a side street when you walk past it.
+It follows your walk from street to street, so the walk lights as one line and a side street you pass stays dark.
 
 ## Records with the screen locked
 
@@ -114,7 +114,7 @@ The iPhone app asks for location only *While Using the App*.
 
 # How it works
 
-- **Real walking only.** GPS fixes pass a filter, and a step lights only the street it runs along.
+- **Real walking only.** GPS fixes pass a filter, and the whole walk is matched to connected streets, so it lights one unbroken line.
 - **One download per tile.** The vector tiles that draw the map are also parsed into the street graph and the houses.
 - **Fog on the GPU.** One MapLibre layer draws the fog, the lit streets, and the shadows every wall casts in your light.
 
