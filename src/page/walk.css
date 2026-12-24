@@ -1,4 +1,4 @@
-/* ---- Walk view: only the map. A tap shows this small card and the moon button by lantern light, for a few seconds. ---- */
+/* ---- Walk view: only the map. A tap shows this small card and the settings button by lantern light, for a few seconds. ---- */
 .wl-hud {
   position: fixed;
   left: 50%;
