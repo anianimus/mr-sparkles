@@ -1,0 +1,119 @@
+/* ---- Walk view: only the map. A tap shows this small card and the moon button by lantern light, for a few seconds. ---- */
+.wl-hud {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--bottom) + 24px);
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  width: min(calc(100vw - 28px), 400px);
+  padding: 12px 12px 12px 16px;
+  border-radius: 20px;
+  background: rgba(24, 24, 54, 0.86);
+  border: 1px solid var(--hair);
+  box-shadow: 0 10px 34px rgba(6, 6, 20, 0.45);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+  transform: translate(-50%, 0);
+  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0s;
+}
+.wl-hud[hidden] { display: flex; opacity: 0; visibility: hidden; transform: translate(-50%, 16px); transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s; }
+.wl-hud__fig { margin: 0; }
+.wl-hud__fig b { display: block; font-size: 22px; line-height: 1; font-weight: 500; color: #f3f1ff; font-variant-numeric: tabular-nums; }
+.wl-hud__fig span { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); letter-spacing: 0.03em; }
+.wl-hud__end {
+  flex: none;
+  min-width: 78px;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--rose);
+  border-radius: 14px;
+  background: transparent;
+  color: #f6d9e4;
+  font-size: 17px;
+  font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.wl-hud__end[data-armed] { background: var(--rose); color: #1b1a3c; }
+.wl-credit {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--bottom) + 7px);
+  z-index: 4;
+  margin: 0;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  font-size: 10px;
+  line-height: 1.3;
+  color: rgba(220, 216, 255, 0.45);
+  transition: opacity 0.4s ease, visibility 0s linear 0s;
+}
+.wl-credit a { text-decoration: none; }
+.wl-credit[hidden] { display: block; opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0s linear 0.4s; }
+.wl-toast {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--top) + 14px);
+  z-index: 6;
+  max-width: min(92vw, 420px);
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(24, 24, 54, 0.9);
+  border: 1px solid rgba(220, 216, 255, 0.24);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--ink);
+  transform: translate(-50%, 0);
+  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0s;
+}
+.wl-toast[hidden] { display: block; opacity: 0; visibility: hidden; transform: translate(-50%, -12px); transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s; }
+.wl-toast[data-kind='warn'] { border-color: rgba(242, 196, 214, 0.45); }
+/* Mr. Sparkles' bubble (ADR 0032): the toast's card over his head, its tail on him. The app
+   moves it to him with `translate`; it pops from its tail once he has come close. */
+.wl-say {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  width: max-content;
+  max-width: min(72vw, 250px);
+  padding: 10px 14px 11px;
+  border-radius: 16px;
+  background: rgba(24, 24, 54, 0.92);
+  border: 1px solid rgba(220, 216, 255, 0.3);
+  box-shadow: 0 10px 30px rgba(6, 6, 20, 0.5);
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ink);
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 14px));
+  transform-origin: 50% 100%;
+  transition: opacity 0.22s ease 0.3s, transform 0.32s cubic-bezier(0.3, 1.5, 0.5, 1) 0.3s, visibility 0s linear 0s;
+}
+.wl-say::first-line { font-weight: 600; color: #fff; }
+.wl-say::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: rgba(24, 24, 54, 0.98);
+  border-right: 1px solid rgba(220, 216, 255, 0.3);
+  border-bottom: 1px solid rgba(220, 216, 255, 0.3);
+  border-bottom-right-radius: 3px;
+  transform: translateX(-50%) rotate(45deg);
+}
+.wl-say[hidden] { display: block; opacity: 0; visibility: hidden; transform: translate(-50%, calc(-100% - 6px)) scale(0.86); transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s; }
+.wl-say[data-kind='warn'], .wl-say[data-kind='warn']::after { border-color: rgba(242, 196, 214, 0.55); }
+@media (prefers-reduced-motion: reduce) {
+  .wl-splash, .wl-splash::before, .wl-hud, .wl-toast, .wl-say, .wl-credit { transition: none; }
+}

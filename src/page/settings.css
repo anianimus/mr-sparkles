@@ -1,0 +1,75 @@
+/* ---- Settings (ADR 0022, ADR 0028): a moon button opens "Your walk", on the start screen
+   and, during a walk, with the tap card. ---- */
+.wl-set-open {
+  position: fixed;
+  top: calc(var(--top) + 14px);
+  right: 18px;
+  z-index: 11;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--hair);
+  background: rgba(24, 24, 54, 0.7);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0s;
+}
+/* During a walk it comes and goes with the tap card, under the notices. */
+.wl-walking .wl-set-open { z-index: 5; }
+.wl-walking .wl-hud[hidden] ~ .wl-set-open { opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s; }
+.wl-set-open:focus-visible, .wl-set button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.wl-set {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-top: calc(var(--top) + 72px);
+  background: rgba(8, 8, 22, 0.35);
+  transition: opacity 0.3s ease, visibility 0s linear 0s;
+}
+.wl-set[hidden] { display: flex; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.3s ease, visibility 0s linear 0.3s; }
+.wl-set__sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  height: 100%;
+  max-height: 760px;
+  margin: 0 auto;
+  overflow-y: auto;
+  padding: 18px 22px calc(var(--bottom) + 22px);
+  border-radius: 28px 28px 0 0;
+  background: rgba(24, 24, 54, 0.96);
+  border: 1px solid var(--hair);
+  border-bottom: 0;
+  box-shadow: 0 -20px 60px rgba(6, 6, 20, 0.6);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.wl-set[hidden] .wl-set__sheet { transform: translateY(40px); }
+.wl-set__head { display: flex; align-items: baseline; justify-content: space-between; }
+.wl-set__head h2 { margin: 0; font: italic 400 34px/1 var(--serif); color: var(--ink); }
+.wl-set__done { height: 36px; padding: 0 16px; border: 1px solid var(--hair); border-radius: 12px; background: transparent; font-size: 15px; font-weight: 600; color: var(--ink); }
+.wl-set__label { margin: 20px 0 10px; font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.wl-set__chars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.wl-set__char { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border-radius: 18px; border: 1px solid rgba(220, 216, 255, 0.16); background: rgba(255, 255, 255, 0.025); font-size: 13px; color: var(--muted); }
+.wl-set__char canvas { width: 58px; height: 54px; }
+.wl-set__char[aria-pressed='true'] { border-color: var(--silver); background: rgba(220, 216, 255, 0.08); color: var(--ink); box-shadow: 0 0 24px rgba(205, 200, 255, 0.14); }
+.wl-set__field { position: relative; flex: 1; min-height: 220px; border-radius: 18px; background: #0c0c1d; overflow: hidden; }
+.wl-set__field:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.wl-set__field canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.wl-set__tip { position: absolute; left: 0; right: 0; top: 10px; margin: 0; text-align: center; font-size: 12px; color: var(--faint); pointer-events: none; }
+.wl-sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wl-set__read { display: flex; align-items: baseline; gap: 18px; margin-top: 12px; font-size: 14px; color: var(--muted); }
+.wl-set__read b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.wl-set__clear { width: 100%; height: 46px; border: 1px solid var(--rose); border-radius: 14px; background: transparent; color: #f6d9e4; font-size: 15px; font-weight: 600; transition: background 0.2s ease, color 0.2s ease; }
+.wl-set__clear[data-armed] { background: var(--rose); color: #1b1a3c; }
+.wl-set__clear:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.wl-set__reset { margin-left: auto; padding: 0; border: 0; background: none; font-size: 14px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .wl-set, .wl-set__sheet, .wl-set-open, .wl-walking .wl-hud[hidden] ~ .wl-set-open, .wl-moments, .wl-hud[hidden] ~ .wl-moments { transition: none; }
+}

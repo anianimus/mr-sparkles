@@ -3,7 +3,24 @@ import { defineConfig, type Plugin } from 'vite';
 import { SIM_ROUTE } from './src/platform/simRoute';
 
 /**
- * The boot script in index.html runs before any JavaScript file has loaded, so what it needs is
+ * Writes the files of src/page/ into index.html where it says %src/page/<file>%. They live apart so
+ * that each is small to read, and inline so that the start screen paints before any request.
+ */
+function pageFilesInHtml(): Plugin {
+  return {
+    name: 'page-files',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html) => html.replace(/%(src\/page\/[\w.]+)%/g, (_, f) => readFileSync(new URL(f, import.meta.url), 'utf8')),
+    },
+    handleHotUpdate({ file, server }) {
+      if (file.includes('/src/page/')) server.ws.send({ type: 'full-reload' });
+    },
+  };
+}
+
+/**
+ * The boot script in src/page/boot.js runs before any JavaScript file has loaded, so what it needs is
  * written into it here:
  * - %WL_TILES%: the tile URL, read from src/data/tileUrl.ts (the one place it lives), so the first
  *   tile download starts at once;
@@ -37,7 +54,7 @@ function bootValuesInHtml(): Plugin {
 // BASE_PATH is "/<repository name>/" on GitHub Pages, "/" everywhere else.
 export default defineConfig(({ mode }) => ({
   base: process.env.BASE_PATH || '/',
-  plugins: [bootValuesInHtml()],
+  plugins: [pageFilesInHtml(), bootValuesInHtml()],
   build: {
     // MapLibre is most of the app (~340 KB gzipped); one chunk loads in one round trip.
     chunkSizeWarningLimit: 1300,

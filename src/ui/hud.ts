@@ -10,7 +10,7 @@ const CONFIRM_MS = 3000;
  * The walk's only control: a small card with time, distance and steps, and End. It is hidden; a
  * tap on the map brings it up for a few seconds. End asks for a second tap, so a stray touch in
  * a pocket can't end a walk. The map credits come up with it, and so does the moon button for the
- * settings, by index.html's CSS alone (ADR 0028).
+ * settings, by src/page/settings.css alone (ADR 0028).
  */
 export class Hud {
   private el = byId('wl-hud');

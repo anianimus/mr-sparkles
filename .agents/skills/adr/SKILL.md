@@ -1,51 +1,22 @@
 ---
 name: adr
-description: Record an architecture decision for Mr. Sparkles in `docs/adr/`. Use before building a change that makes or reverses a decision about what lights a street, how location is recorded, what is stored and where, what the app downloads or sends, the map and its tiles, drawing and the frame budget, the iPhone shell, a dependency, or how the app is built and shipped; or when someone asks why Mr. Sparkles is built a certain way and no ADR answers it.
+description: Record a decision for Mr. Sparkles in `docs/adr/`. Use before building a change that makes or reverses a decision about what lights a street, how location is recorded, what is stored, downloaded or sent, the map, drawing and the frame budget, the iPhone shell, a dependency, or how the app is built and shipped; or when someone asks why it is built a certain way and no decision answers it.
 ---
 
-# Architecture decision records
+# Decisions
 
-`docs/adr/` holds one decision per file, `NNNN-kebab-title.md`, numbered in order and listed in `docs/adr/README.md`.
-An ADR says why; `AGENTS.md` and `docs/guide.md` say what is true now.
-Features and fixes inside an existing decision need no ADR.
+`docs/adr/` holds one file per area and in it one section per decision that is in force, `## NNNN Title`.
+Features and fixes inside an existing decision need nothing here.
 
-## Write one
+1. Find the section: `grep -n "^## " docs/adr/*.md`, then read only that area's file.
+2. Write the decision before the code, in the same pull request:
+   - It changes a decision: edit its section in place, so that it says only what is true now.
+     The number stays, since the code cites it.
+   - It is new: add a section to its area's file, with the number after the highest one.
+   - It ends a decision: delete the section, and every `ADR NNNN` that cites it.
+   Git keeps the old text: `git log -p -- docs/adr`.
+3. A section says, one sentence per line and in at most 20 lines: what the app does, with the file and the values; why; and after `Keep:`, what must stay true and the test that checks it, or that nothing does.
+   Leave out what the code shows by itself.
 
-1. Read `docs/adr/README.md`.
-   An ADR that already covers the area is either still true, and needs nothing, or being reversed, and gets superseded in step 4.
-2. Take the next number and write `docs/adr/NNNN-kebab-title.md`:
-
-   ```markdown
-   # NNNN - Title in plain words
-
-   Status: accepted
-
-   ## Context
-
-   The forces at play: constraints, goals, what hurt. Three to six sentences.
-
-   ## Decision
-
-   What Mr. Sparkles does, concretely: files, modules, values, thresholds.
-
-   ## Consequences
-
-   What became easier, what became harder, what must now stay true, and the check that enforces it.
-   ```
-
-3. Add a row to the table in `docs/adr/README.md`: the number linked to the file, and the decision in one line.
-4. Superseding: keep the old ADR's text, set its status to `superseded by NNNN`, and open the new ADR's context with what changed.
-5. In the same change, update whatever states the "what": `AGENTS.md`, `docs/guide.md`, `README.md`.
-
-Done when the ADR, its index row and every "what" document agree.
-
-## Rules
-
-- Write the ADR before the code it decides, and ship both in the same pull request.
-- Ground every reason in the code, the history or the user's words.
-  A reason you cannot find is a question for the user.
-- Name the enforcer: the test, `tsc`, or CI workflow that fails when the decision is broken.
-  When nothing enforces it, say so.
-- Status is `accepted`, `superseded by NNNN` or `deprecated`; an accepted decision is never rewritten.
-- One sentence per line.
-- The repository is public (ADR 0010): an ADR names no person, account, team ID, home or real route, and no competing product.
+A reason comes from the code, the history or the user's words; one you cannot find is a question for the user.
+The repository is public: name no person, account, home or real route, and no competing product.

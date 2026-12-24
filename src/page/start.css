@@ -1,0 +1,160 @@
+/* ---- Start screen (ADR 0040): before a walk, the live map with the switch at its bottom, and
+   every touch beside the switch is the map's; after a walk, the summary over the map. ---- */
+.wl-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  padding: calc(var(--top) + 24px) 24px calc(var(--bottom) + 22px);
+  pointer-events: none;
+  transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+}
+.wl-splash:has(.wl-summary), .wl-switch, .wl-msg, .wl-fine a { pointer-events: auto; }
+/* Nowhere to show yet, on the iPhone app's first open: a night with the moon's glow, until the
+   phone says where you are. */
+.wl-splash::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(90% 55% at 50% 30%, rgba(205, 200, 255, 0.08), transparent 70%), var(--bg);
+  transition: opacity 0.9s ease;
+}
+.wl-has-map .wl-splash::before { opacity: 0; }
+.wl-walking .wl-splash { opacity: 0; visibility: hidden; }
+.wl-walking .wl-splash, .wl-walking .wl-splash * { pointer-events: none; }
+.wl-card {
+  position: relative;
+  margin-top: auto;
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  text-wrap: pretty;
+}
+/* The card sits on night that fades up into the map: your streets show above. */
+.wl-card::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  width: 100vw;
+  top: -64px;
+  bottom: calc(-1 * (var(--bottom) + 22px));
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(21, 21, 46, 0) 0, rgba(21, 21, 46, 0.86) 40px, var(--bg) 64px);
+}
+.wl-card:not(.wl-summary)::before { top: -110px; background: linear-gradient(0deg, rgba(21, 21, 46, 0.94) 20%, rgba(21, 21, 46, 0.72) 52%, rgba(21, 21, 46, 0)); }
+
+/* The flashlight switch: --s is how far it is slid, 0..1, set by the script at the end of the
+   body, and his beam on the map opens with it. The knob runs over the width less 70 px. */
+.wl-switch {
+  --s: 0;
+  position: relative;
+  align-self: center;
+  width: min(330px, 100%);
+  height: 70px;
+  margin-top: 22px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--hair);
+  border-radius: 35px;
+  background: rgba(18, 18, 42, 0.84);
+  box-shadow: inset 0 2px 12px rgba(4, 4, 16, 0.6), 0 10px 34px rgba(6, 6, 20, 0.45);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  touch-action: none;
+}
+.wl-summary .wl-switch { display: none; }
+.wl-switch:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.wl-switch span { position: absolute; }
+/* The track behind the knob glows, and the light falls ahead of it. */
+.wl-switch__was { left: 0; top: 0; height: 100%; width: calc(69px + var(--s) * (100% - 70px)); border-radius: 35px; background: linear-gradient(90deg, rgba(214, 208, 255, 0.12), rgba(230, 226, 255, 0.4)); opacity: calc(var(--s) * 20); }
+.wl-switch__ray { left: calc(58px + var(--s) * (100% - 70px)); top: 0; width: 100%; height: 100%; background: linear-gradient(90deg, rgba(236, 233, 255, 0.95), rgba(214, 208, 255, 0.5) 45%, rgba(214, 208, 255, 0.12) 100%); clip-path: polygon(0 38%, 100% -40%, 100% 140%, 0 62%); opacity: min(var(--s) * 20, 0.35 + var(--s) * 0.65); }
+.wl-switch__text { inset: 0 18px 0 76px; display: grid; place-items: center; font-size: 18px; font-weight: 600; letter-spacing: 0.01em; color: var(--ink); opacity: calc(1 - var(--s) * 1.8); }
+.wl-switch__knob { left: calc(6px + var(--s) * (100% - 70px)); top: 5px; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, #f6f4ff, #d2ccf8); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 4px 18px rgba(200, 195, 255, 0.35); }
+.wl-switch__knob svg { width: 30px; height: 30px; fill: none; stroke: #24244c; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+/* Started, and waiting for the app or for your first position. */
+.wl-switch[aria-busy='true'] .wl-switch__knob::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; border: 2.5px solid rgba(27, 26, 60, 0.16); border-top-color: #1b1a3c; animation: wl-spin 0.8s linear infinite; }
+/* Untouched, the knob nudges the way it slides and light runs over the words. */
+@media (prefers-reduced-motion: no-preference) {
+  .wl-switch:not([data-on]) .wl-switch__knob { animation: wl-nudge 3.4s ease-in-out infinite; }
+  .wl-switch__text b { font-weight: inherit; background: linear-gradient(100deg, #aaa6cf 35%, #fff 50%, #aaa6cf 65%) 100% 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: wl-shine 3.4s linear infinite; }
+}
+@keyframes wl-nudge { 0%, 62%, 100% { transform: none; } 72% { transform: translateX(9px); } 82% { transform: translateX(0); } 88% { transform: translateX(4px); } }
+@keyframes wl-shine { 0% { background-position: 100% 0; } 60%, 100% { background-position: -30% 0; } }
+
+/* After a walk: its new streets, large, its one special moment above them, and your walks so far (ADR 0030). */
+.wl-sum { display: none; width: 100%; flex-direction: column; align-items: center; text-align: center; }
+.wl-summary .wl-sum { display: flex; }
+.wl-hero { margin: 0; font: 400 96px/0.9 var(--serif); letter-spacing: -0.015em; color: var(--ink); white-space: nowrap; }
+.wl-hero i { margin-left: 8px; font-size: 40px; letter-spacing: 0; color: var(--silver); }
+.wl-sub { margin: 10px 0 0; font-size: 17px; color: var(--text); font-variant-numeric: tabular-nums; }
+.wl-rule { width: 100%; height: 1px; margin-top: 20px; background: rgba(220, 216, 255, 0.16); }
+.wl-label { margin: 18px 0 0; font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.wl-names { margin: 6px 0 0; font: italic 400 30px/1.2 var(--serif); color: var(--ink); }
+.wl-names[data-long] { font-size: 25px; }
+.wl-more { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--text); }
+.wl-sum[data-empty] .wl-more { margin-top: 18px; }
+.wl-badge { margin: 0 0 14px; padding: 5px 12px 4px; border: 1px solid rgba(242, 196, 214, 0.42); border-radius: 99px; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--rose); }
+.wl-far { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; margin: 6px 0 0; }
+.wl-far div { display: flex; flex-direction: column-reverse; align-items: center; }
+.wl-far dd { margin: 0; font: 400 30px/1.1 var(--serif); color: var(--ink); font-variant-numeric: lining-nums; }
+.wl-far dt { font-size: 13px; color: var(--muted); }
+.wl-sum[data-empty] .wl-far { margin-top: 6px; }
+
+.wl-msg { margin: 20px 0 0; padding: 12px 14px; width: 100%; border-radius: 14px; background: rgba(242, 196, 214, 0.08); border: 1px solid rgba(242, 196, 214, 0.3); font-size: 14px; line-height: 1.45; text-align: left; color: #f6dbe6; }
+.wl-msg b { color: var(--ink); font-weight: 600; }
+/* Share: a lantern of solid moonlight. */
+.wl-go {
+  position: relative;
+  width: 100%;
+  height: 56px;
+  border: 0;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #f2efff, #d8d3fa);
+  color: #1b1a3c;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 10px 30px rgba(150, 146, 230, 0.2);
+  transition: transform 0.12s ease, box-shadow 0.25s ease;
+}
+/* After a walk: Share, the lantern, and Done, quiet, back to the map before a walk. */
+.wl-acts { display: none; flex-direction: column; }
+.wl-summary .wl-acts { display: flex; }
+#wl-share { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 24px; }
+#wl-share svg { width: 20px; height: 20px; margin-top: -3px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.wl-done { height: 44px; margin-top: 4px; border: 0; background: none; font-size: 16px; font-weight: 600; color: var(--muted); }
+.wl-done:hover { color: var(--ink); }
+.wl-done:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 12px; }
+.wl-go:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 10px 36px rgba(150, 146, 230, 0.34); }
+.wl-go:active { transform: scale(0.98); background: #f6f4ff; }
+.wl-go:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@keyframes wl-spin { to { transform: rotate(360deg); } }
+/* Wherever the map shows, whose map it is: small and dim, but still readable (OSM's licence). */
+.wl-fine { margin: 12px 0 0; font-size: 10px; line-height: 1.3; text-align: center; color: rgba(220, 216, 255, 0.45); }
+.wl-fine a { text-decoration: none; white-space: nowrap; }
+.wl-fine a:hover { text-decoration: underline; }
+.wl-fine__credit { visibility: hidden; }
+.wl-has-map .wl-fine__credit { visibility: inherit; }
+@media (max-height: 660px) {
+  .wl-hero { font-size: 84px; }
+  .wl-hero i { font-size: 36px; }
+}
+/* A phone on its side: the essentials, with the switch or Share in view and no scrolling. */
+@media (max-height: 500px) {
+  .wl-splash { padding-top: calc(var(--top) + 12px); padding-bottom: calc(var(--bottom) + 12px); }
+  .wl-card::before { bottom: calc(-1 * (var(--bottom) + 12px)); }
+  .wl-hero { font-size: 64px; }
+  .wl-hero i { font-size: 30px; }
+  .wl-rule { margin-top: 12px; }
+  .wl-label { margin-top: 10px; }
+  .wl-names, .wl-names[data-long] { font-size: 24px; }
+  .wl-far, .wl-far-label { display: none; }
+  #wl-share { margin-top: 16px; height: 52px; }
+  .wl-fine { margin-top: 10px; }
+}

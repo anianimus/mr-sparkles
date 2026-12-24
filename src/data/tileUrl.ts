@@ -1,13 +1,13 @@
 /**
  * Where the basemap tiles come from: OpenFreeMap's planet build (OpenMapTiles schema, free, no
  * key). Dated builds are immutable and cached for years, so this exact URL is also baked into
- * index.html, whose boot script starts downloading the first tile before any JavaScript loads.
+ * src/page/boot.js, which starts downloading the first tile before any module loads.
  * A newer build is read from the TileJSON in the background and used from the next start on.
  * No imports: vite.config.ts reads this file too.
  */
 export const DEFAULT_TILES = 'https://tiles.openfreemap.org/planet/20261101_080013_pt/{z}/{x}/{y}.pbf';
 export const TILEJSON_URL = 'https://tiles.openfreemap.org/planet';
-/** localStorage keys shared with the boot script in index.html. */
+/** localStorage keys shared with the boot script, src/page/boot.js. */
 export const TILES_KEY = 'wl-tiles';
 export const POS_KEY = 'wl-pos';
 export const WALKING_KEY = 'wl-walking';

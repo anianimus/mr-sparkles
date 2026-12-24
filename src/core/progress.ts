@@ -62,10 +62,6 @@ export class Progress {
     return this.lit.has(id);
   }
 
-  hasStreet(name: string): boolean {
-    return this.streetPieces.has(name);
-  }
-
   get streetsMet(): number {
     return this.streetPieces.size;
   }
