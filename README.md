@@ -23,7 +23,7 @@
 <p align="center">
   <img src="docs/images/start.jpg" width="250" alt="Before a walk: the walker on the map of the West Village among lit streets, his beam half open, over the flashlight switch that starts the walk.">
   <img src="docs/images/walk.jpg" width="250" alt="Mid-walk: the walker on Hudson Street. Jane, Greenwich and Bank Streets around one block are lit, and the streets below and to the right are still dark.">
-  <img src="docs/images/stats.jpg" width="250" alt="A tap on the map shows the walk so far: 22:16, 2.09 km and 2,793 steps, with an End button. Bank Street is lit; West 11th Street ahead is still dark.">
+  <img src="docs/images/stats.jpg" width="250" alt="A tap on the map shows the walk so far: 22:13, 2.10 km and 2,795 steps, with an End button. Bank Street is lit; West 11th Street ahead is still dark.">
 </p>
 
 ---
