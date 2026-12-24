@@ -7,7 +7,8 @@ It is one web app: in its iPhone shell it records real walks, and in any browser
 
 You pay for every line you read on every step after it, so a small change must stay small (ADR 0041).
 
-- Find the place with `grep -n`, then read that range.
+- List the files with `git grep -il`, find the place in the ones that matter with `grep -n`, then read that range.
+  Never print every match of a word in the whole repository.
   Read a whole file only when it is short, and never the same lines twice.
 - Read one file of `docs/adr/`: the one for the area you change.
 - Never print `src/site/city.json`, `package-lock.json`, `project.pbxproj` or `dist/`.
