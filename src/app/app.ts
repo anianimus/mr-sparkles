@@ -4,7 +4,7 @@ import { Motion } from '../core/motion';
 import { Progress } from '../core/progress';
 import { RideSignal } from '../core/rideSignal';
 import { Stand } from '../core/stand';
-import { estimateSteps, formatDistance, formatDurationWords } from '../core/stats';
+import { formatDistance, formatDurationWords } from '../core/stats';
 import type { Fix, LitHouse, LitPiece, WalkRecord } from '../core/types';
 import { StreetGraph } from '../data/graph';
 import { TileSource, type GraphTile } from '../data/tiles';
@@ -439,6 +439,7 @@ export async function startApp(): Promise<void> {
 
   /** To the map before a walk, from wherever the map is. */
   function wait(): void {
+    view.setWalk([]);
     view.camera.start(CONFIG.waitZoom);
     view.camera.hold(750);
     view.map.easeTo({
@@ -496,9 +497,7 @@ export async function startApp(): Promise<void> {
     hud.hideAll();
     if (showSummary) {
       const badge = kept ? badgeOf(rec, before, progress.streetsMet) : null;
-      const steps = estimateSteps(walks.reduce((m, w) => m + w.distanceM, 0));
-      const far = { streets: progress.streetsMet, steps, walks: walks.length };
-      splash.summary({ walk: rec, newHouses: s.newHouses ?? 0, badge, far });
+      splash.summary({ walk: rec, badge, streets: progress.streetsMet });
       card = shareCardOf(s, rec, badge);
     } else splash.intro();
     splash.overMap(view.isArmed);
@@ -562,16 +561,20 @@ export async function startApp(): Promise<void> {
     );
   }
 
-  /** Behind the summary, pull back to show the streets this walk went along. */
+  /** Above the summary, the walk itself: pull back to all of it, its streets brighter than the rest. */
   function frameWalk(s: ActiveSession): void {
+    view.setWalk([...progress.lit.values()].filter((p) => p.lastWalk === s.id));
     const box = segsBBox(s.segs);
     if (!box) return;
     const [w, so, e, n] = box;
-    // Into the space above the summary card.
+    // Between the settings button and the summary, clear of the card's fade.
     const h = view.map.getContainer().clientHeight;
+    const gear = document.getElementById('wl-set-open')!.getBoundingClientRect().bottom;
     const cardTop = document.querySelector('.wl-card')?.getBoundingClientRect().top ?? h * 0.45;
+    // The map adds this to what it keeps free already, and the screen before a walk may have left some.
+    view.map.setPadding(NO_PADDING);
     view.map.fitBounds([[w, so], [e, n]], {
-      padding: { top: 56, bottom: Math.max(40, Math.round(h - cardTop + 40)), left: 36, right: 36 },
+      padding: { top: Math.max(48, gear + 12), bottom: Math.max(40, Math.round(h - cardTop + 56)), left: 32, right: 32 },
       maxZoom: 16.5,
       duration: 1400,
       essential: true,
@@ -596,7 +599,6 @@ export async function startApp(): Promise<void> {
   const lastFixT = saved ? Math.max(saved.lastFix?.t ?? 0, (await provider.lastFixTime?.(saved.id)) ?? 0) : 0;
   if (saved) {
     session = saved;
-    session.newHouses ??= 0;
     lighting.replay();
   }
   if (saved && lastFixT && provider.now() - lastFixT > STALE_WALK_MS) {

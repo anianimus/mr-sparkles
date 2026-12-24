@@ -29,8 +29,12 @@ Keep: the button stays after `#wl-hud` in the markup.
 
 ## 0030 The end of a walk is a card to share
 
-The new streets lead, large, with at most one badge above them (`badgeOf` in `src/ui/summaryText.ts` holds their order) and the row "So far" below.
+The map is the summary: it pulls back to the whole walk above a small card, and you can move and zoom it.
+The streets of this walk, `lastWalk` in the lit records, draw brighter than the ones lit before (`setWalk` in `src/map/mapView.ts`), so a walk along lit streets shows too.
+The card holds the new streets, large, with at most one badge above them (`badgeOf` in `src/ui/summaryText.ts` holds their order), then the distance, the time and one quiet line (`noteOf`).
+Street names, houses, steps and totals in a row are left out, since they pushed the walk off the screen.
 Share draws a picture of 1080 × 1920 on the phone and hands it to the share sheet.
 
-Keep: the picture has no base map, no street names and no coordinates, since it leaves the phone.
+Keep: the card stays under half of a small phone's height, and nothing tests that.
+The picture has no base map, no street names and no coordinates, since it leaves the phone.
 `src/ui/summaryText.test.ts` checks the words and the badges.

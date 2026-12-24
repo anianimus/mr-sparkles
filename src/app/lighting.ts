@@ -195,8 +195,6 @@ export function createLighting({ theme, view, graph, progress, sight, storage, l
       for (const h of lit) view.fog.addHouse(h, t0 + Math.random() * 0.8);
       sight.housesLit(lit);
       queue([], lit);
-      const session = walk();
-      if (session) session.newHouses = (session.newHouses ?? 0) + lit.length;
     }
   }
 
@@ -289,7 +287,6 @@ export function createLighting({ theme, view, graph, progress, sight, storage, l
     session.newLenM += res.newPieces.reduce((s, p) => s + p.len, 0);
     session.newStreets.push(...res.newStreets);
     if (res.newStreets.length) view.puck.claim();
-    session.newHouses = (session.newHouses ?? 0) + res.newHouses.length;
   }
 
   return {

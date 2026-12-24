@@ -23,7 +23,7 @@
 <p align="center">
   <img src="docs/images/start.jpg" width="250" alt="Before a walk: the walker on the map of the West Village among lit streets, his beam half open, over the flashlight switch that starts the walk.">
   <img src="docs/images/walk.jpg" width="250" alt="Mid-walk: the walker on Hudson Street. Jane, Greenwich and Bank Streets around one block are lit, and the streets below and to the right are still dark.">
-  <img src="docs/images/stats.jpg" width="250" alt="A tap on the map shows the walk so far: 22:16, 2.09 km and 2,793 steps, with an End button. Bank Street is lit; West 11th Street ahead is still dark.">
+  <img src="docs/images/stats.jpg" width="250" alt="A tap on the map shows the walk so far: 22:13, 2.10 km and 2,795 steps, with an End button. Bank Street is lit; West 11th Street ahead is still dark.">
 </p>
 
 ---
@@ -82,9 +82,13 @@ When you unlock it, the streets you walked light up.
 ## Walk stats
 
 Tap the map to see the time, the distance and an estimate of your steps, and to end the walk.
-After the walk, a summary shows the new streets, the same three numbers, and your totals.
+After the walk, the map shows all of it, brighter than the streets you lit before, with your new streets, distance and time below.
 Some walks get a badge, such as your 100th street, your longest walk or a walk at full moon.
 Share makes a picture of your lit streets and numbers on the phone, without the map or street names.
+
+<p align="center">
+  <img src="docs/images/summary.jpg" width="250" alt="After a walk: the whole walk glows on the map of the West Village, brighter than the streets lit before. Below, a badge says your 10th street, with 6 new streets, 2.41 km, 27 min and 15 streets lit so far, over Done and Share.">
+</p>
 
 ---
 
