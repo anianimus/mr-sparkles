@@ -75,7 +75,7 @@ Every change keeps these invariants:
 
 - **On the phone.** Walks, lit streets and the seen memory stay on the device: IndexedDB through `src/platform/storage.ts`, and the few boot values in `localStorage`.
   No account, no server, no analytics; apart from the app, every request goes to the tile host (ADR 0001).
-- **Real walking only.** Only filtered GPS steps that follow a street light it.
+- **Real walking only.** Only filtered GPS steps light a street, and a walk is matched to the streets as a whole, so it lights one unbroken line (ADR 0039).
   Nothing lights from a tap (ADR 0004).
   The browser's demo walk sends its scripted fixes through the same filter, into records of its own.
 - **One app.** The iPhone app is the web app in a Capacitor shell.
@@ -93,7 +93,7 @@ Every change keeps these invariants:
 
 ## Layout
 
-- `src/core/`: pure logic, each module with its test: GPS filter, motion, walked-along rule, blocks, progress, walk stats, walls and line of sight, seen memory, heading, standing still, riding and signal.
+- `src/core/`: pure logic, each module with its test: GPS filter, motion, matching a walk to streets, mending earlier walks, blocks, progress, walk stats, walls and line of sight, seen memory, heading, standing still, riding and signal.
 - `src/geo/`: geometry, pieces, spatial index.
 - `src/data/`: tile decoder and parser, tile source, street graph. `tileUrl.ts` is the one place the tile URL lives.
 - `src/platform/`: the iPhone app's location, the demo walk, wake lock, storage, compass.
