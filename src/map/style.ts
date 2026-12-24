@@ -9,6 +9,8 @@ export const ABOVE_FOG_LAYER = 'ghost-path';
 /** Gold names of lit streets. */
 export const NAMES_SOURCE = 'lit-names';
 export const NAMES_LAYER = 'lit-names';
+/** The walk that just ended, over the fog while its summary shows (ADR 0030). */
+export const WALK_SOURCE = 'walk';
 /** Street names in moonlight, under the fog: they show only where you have seen or walked. */
 export const MOON_NAMES_LAYER = 'moon-names';
 
@@ -62,6 +64,9 @@ export const moonNamesFilter = (lit: readonly string[]): FilterSpecification =>
  */
 export function buildStyle(t: Theme): StyleSpecification {
   const m = t.map;
+  /** A street's moon tint (its feature's `h`), a part k of the way to the colour of the names. */
+  const tint = (k: number) =>
+    ['to-color', ['at', ['get', 'h'], ['literal', t.fog.hues.map((c) => toward(c, m.name, k))]]] as unknown as string;
   const layers: LayerSpecification[] = [
     { id: 'background', type: 'background', paint: { 'background-color': m.background } },
     {
@@ -190,6 +195,17 @@ export function buildStyle(t: Theme): StyleSpecification {
         'text-halo-width': 1.2,
       },
     },
+    // The streets of the walk that just ended: a wide glow in each street's tint, and a pale thread.
+    {
+      id: 'walk-glow', type: 'line', source: WALK_SOURCE,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': tint(0), 'line-width': 16, 'line-blur': 14, 'line-opacity': 0.55 },
+    },
+    {
+      id: 'walk', type: 'line', source: WALK_SOURCE,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': tint(0.6), 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 2.5, 16, 4] },
+    },
     {
       id: NAMES_LAYER, type: 'symbol', source: NAMES_SOURCE, minzoom: 14.5,
       layout: {
@@ -209,7 +225,7 @@ export function buildStyle(t: Theme): StyleSpecification {
       },
       paint: {
         // Each name in its street's tint, most of the way to white (the house windows' colour).
-        'text-color': ['to-color', ['at', ['get', 'h'], ['literal', t.fog.hues.map((c) => toward(c, m.name, 0.72))]]],
+        'text-color': tint(0.72),
         'text-halo-color': m.nameHalo,
         'text-halo-width': 1.6,
         'text-halo-blur': 0.6,
@@ -228,6 +244,7 @@ export function buildStyle(t: Theme): StyleSpecification {
         maxzoom: 14,
       },
       [NAMES_SOURCE]: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+      [WALK_SOURCE]: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
     },
     layers,
   };

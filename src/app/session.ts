@@ -10,7 +10,6 @@ export interface ActiveSession {
   newPieces: number;
   newLenM: number;
   newStreets: string[];
-  newHouses?: number;
   /** Walked steps [aLon, aLat, bLon, bLat, radius, ...], replayed when streets load late. */
   segs: number[];
   filter: FilterState;
@@ -26,7 +25,6 @@ export function newSession(t: number): ActiveSession {
     newPieces: 0,
     newLenM: 0,
     newStreets: [],
-    newHouses: 0,
     segs: [],
     filter: newFilterState(),
     lastFix: null,

@@ -82,7 +82,7 @@ When you unlock it, the streets you walked light up.
 ## Walk stats
 
 Tap the map to see the time, the distance and an estimate of your steps, and to end the walk.
-After the walk, a summary shows the new streets, the same three numbers, and your totals.
+After the walk, the map shows all of it, brighter than the streets you lit before, with your new streets, distance and time below.
 Some walks get a badge, such as your 100th street, your longest walk or a walk at full moon.
 Share makes a picture of your lit streets and numbers on the phone, without the map or street names.
 

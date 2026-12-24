@@ -1,13 +1,15 @@
 import { Map as MlMap, addProtocol, prewarm, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import type { Feature, LineString } from 'geojson';
+import type { LitPiece } from '../core/types';
 import type { TileSource } from '../data/tiles';
 import type { Theme } from '../theme';
 import { FollowCamera } from './camera';
 import { FogLayer } from './fog/fogLayer';
+import { hueOf } from './fog/geometry';
 import { PuckLayer } from './puckLayer';
 import {
-  ABOVE_FOG_LAYER, MOON_NAMES_LAYER, NAMES_SOURCE, TILE_PROTOCOL,
+  ABOVE_FOG_LAYER, MOON_NAMES_LAYER, NAMES_SOURCE, TILE_PROTOCOL, WALK_SOURCE,
   buildStyle, moonNamesFilter,
 } from './style';
 
@@ -123,6 +125,18 @@ export class MapView {
     this.litKey = key;
     this.litNames = sorted;
     if (this.loaded) this.map.setFilter(MOON_NAMES_LAYER, moonNamesFilter(sorted));
+  }
+
+  /** The streets of the walk that just ended, brighter than the rest, or none. */
+  setWalk(pieces: readonly LitPiece[]): void {
+    (this.map.getSource(WALK_SOURCE) as GeoJSONSource | undefined)?.setData({
+      type: 'FeatureCollection',
+      features: pieces.map((p) => ({
+        type: 'Feature',
+        properties: { h: hueOf(p.name ?? String(p.way)) },
+        geometry: { type: 'LineString', coordinates: Array.from({ length: p.coords.length / 2 }, (_, i) => [p.coords[2 * i], p.coords[2 * i + 1]]) },
+      })),
+    });
   }
 
   repaint(): void {

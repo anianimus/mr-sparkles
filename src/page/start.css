@@ -1,5 +1,5 @@
 /* ---- Start screen (ADR 0040): before a walk, the live map with the switch at its bottom, and
-   every touch beside the switch is the map's; after a walk, the summary over the map. ---- */
+   every touch beside the switch is the map's; after a walk, the same with a small summary there. ---- */
 .wl-splash {
   position: fixed;
   inset: 0;
@@ -12,7 +12,7 @@
   pointer-events: none;
   transition: opacity 0.5s ease, visibility 0s linear 0.5s;
 }
-.wl-splash:has(.wl-summary), .wl-switch, .wl-msg, .wl-fine a { pointer-events: auto; }
+.wl-summary, .wl-switch, .wl-msg, .wl-fine a { pointer-events: auto; }
 /* Nowhere to show yet, on the iPhone app's first open: a night with the moon's glow, until the
    phone says where you are. */
 .wl-splash::before {
@@ -87,24 +87,15 @@
 @keyframes wl-nudge { 0%, 62%, 100% { transform: none; } 72% { transform: translateX(9px); } 82% { transform: translateX(0); } 88% { transform: translateX(4px); } }
 @keyframes wl-shine { 0% { background-position: 100% 0; } 60%, 100% { background-position: -30% 0; } }
 
-/* After a walk: its new streets, large, its one special moment above them, and your walks so far (ADR 0030). */
+/* After a walk: the map is the summary, and this names it in a few lines (ADR 0030). */
 .wl-sum { display: none; width: 100%; flex-direction: column; align-items: center; text-align: center; }
 .wl-summary .wl-sum { display: flex; }
-.wl-hero { margin: 0; font: 400 96px/0.9 var(--serif); letter-spacing: -0.015em; color: var(--ink); white-space: nowrap; }
-.wl-hero i { margin-left: 8px; font-size: 40px; letter-spacing: 0; color: var(--silver); }
-.wl-sub { margin: 10px 0 0; font-size: 17px; color: var(--text); font-variant-numeric: tabular-nums; }
-.wl-rule { width: 100%; height: 1px; margin-top: 20px; background: rgba(220, 216, 255, 0.16); }
-.wl-label { margin: 18px 0 0; font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
-.wl-names { margin: 6px 0 0; font: italic 400 30px/1.2 var(--serif); color: var(--ink); }
-.wl-names[data-long] { font-size: 25px; }
-.wl-more { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--text); }
-.wl-sum[data-empty] .wl-more { margin-top: 18px; }
-.wl-badge { margin: 0 0 14px; padding: 5px 12px 4px; border: 1px solid rgba(242, 196, 214, 0.42); border-radius: 99px; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--rose); }
-.wl-far { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; margin: 6px 0 0; }
-.wl-far div { display: flex; flex-direction: column-reverse; align-items: center; }
-.wl-far dd { margin: 0; font: 400 30px/1.1 var(--serif); color: var(--ink); font-variant-numeric: lining-nums; }
-.wl-far dt { font-size: 13px; color: var(--muted); }
-.wl-sum[data-empty] .wl-far { margin-top: 6px; }
+.wl-hero { margin: 0; font: 400 60px/0.9 var(--serif); letter-spacing: -0.015em; color: var(--ink); white-space: nowrap; }
+.wl-hero i { margin-left: 8px; font-size: 32px; letter-spacing: 0; color: var(--silver); }
+.wl-sub { margin: 8px 0 0; font-size: 16px; color: var(--text); font-variant-numeric: tabular-nums; }
+.wl-note { margin: 2px 0 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.wl-note:empty { display: none; }
+.wl-badge { margin: 0 0 10px; padding: 5px 12px 4px; border: 1px solid rgba(242, 196, 214, 0.42); border-radius: 99px; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--rose); }
 
 .wl-msg { margin: 20px 0 0; padding: 12px 14px; width: 100%; border-radius: 14px; background: rgba(242, 196, 214, 0.08); border: 1px solid rgba(242, 196, 214, 0.3); font-size: 14px; line-height: 1.45; text-align: left; color: #f6dbe6; }
 .wl-msg b { color: var(--ink); font-weight: 600; }
@@ -123,14 +114,15 @@
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 10px 30px rgba(150, 146, 230, 0.2);
   transition: transform 0.12s ease, box-shadow 0.25s ease;
 }
-/* After a walk: Share, the lantern, and Done, quiet, back to the map before a walk. */
-.wl-acts { display: none; flex-direction: column; }
+/* After a walk, side by side: Done, quiet, back to the map before a walk, and Share, the lantern. */
+.wl-acts { display: none; gap: 10px; margin-top: 16px; }
 .wl-summary .wl-acts { display: flex; }
-#wl-share { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 24px; }
+.wl-acts button { height: 52px; border-radius: 18px; }
+#wl-share { flex: 1.7; display: flex; align-items: center; justify-content: center; gap: 8px; }
 #wl-share svg { width: 20px; height: 20px; margin-top: -3px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.wl-done { height: 44px; margin-top: 4px; border: 0; background: none; font-size: 16px; font-weight: 600; color: var(--muted); }
+.wl-done { flex: 1; border: 1px solid var(--hair); background: rgba(18, 18, 42, 0.84); font-size: 17px; font-weight: 600; color: var(--text); }
 .wl-done:hover { color: var(--ink); }
-.wl-done:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 12px; }
+.wl-done:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .wl-go:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 10px 36px rgba(150, 146, 230, 0.34); }
 .wl-go:active { transform: scale(0.98); background: #f6f4ff; }
 .wl-go:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
@@ -141,20 +133,13 @@
 .wl-fine a:hover { text-decoration: underline; }
 .wl-fine__credit { visibility: hidden; }
 .wl-has-map .wl-fine__credit { visibility: inherit; }
-@media (max-height: 660px) {
-  .wl-hero { font-size: 84px; }
-  .wl-hero i { font-size: 36px; }
-}
 /* A phone on its side: the essentials, with the switch or Share in view and no scrolling. */
 @media (max-height: 500px) {
   .wl-splash { padding-top: calc(var(--top) + 12px); padding-bottom: calc(var(--bottom) + 12px); }
   .wl-card::before { bottom: calc(-1 * (var(--bottom) + 12px)); }
-  .wl-hero { font-size: 64px; }
-  .wl-hero i { font-size: 30px; }
-  .wl-rule { margin-top: 12px; }
-  .wl-label { margin-top: 10px; }
-  .wl-names, .wl-names[data-long] { font-size: 24px; }
-  .wl-far, .wl-far-label { display: none; }
-  #wl-share { margin-top: 16px; height: 52px; }
+  .wl-hero { font-size: 44px; }
+  .wl-hero i { font-size: 26px; }
+  .wl-badge { margin-bottom: 6px; }
+  .wl-acts { margin-top: 10px; }
   .wl-fine { margin-top: 10px; }
 }
