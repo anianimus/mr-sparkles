@@ -22,7 +22,7 @@ The compass is asked for on a tap, since iOS answers only then.
 
 ## 0028 The settings open during a walk with the tap card
 
-During a walk the map has no buttons; a tap shows the card with the numbers, and the moon button comes and goes with it.
+During a walk the map has no buttons; a tap shows the card with the numbers, and the settings button comes and goes with it.
 CSS alone does that (`.wl-walking .wl-hud[hidden] ~ .wl-set-open`).
 
 Keep: the button stays after `#wl-hud` in the markup.

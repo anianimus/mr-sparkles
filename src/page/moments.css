@@ -1,5 +1,5 @@
 /* ---- The demo walk's moments (ADR 0034): a column at the left edge of the map, under Mr. Sparkles' bubble and over the
-   tap card, that comes and goes with the tap card, as the moon button does. ---- */
+   tap card, that comes and goes with the tap card, as the settings button does. ---- */
 .wl-moments {
   position: fixed;
   left: 10px;

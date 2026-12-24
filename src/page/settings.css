@@ -1,4 +1,4 @@
-/* ---- Settings (ADR 0022, ADR 0028): a moon button opens "Your walk", on the start screen
+/* ---- Settings (ADR 0022, ADR 0028): a gear button opens "Your walk", on the start screen
    and, during a walk, with the tap card. ---- */
 .wl-set-open {
   position: fixed;
