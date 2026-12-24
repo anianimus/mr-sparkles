@@ -6,10 +6,10 @@
 /**
  * - `lit`, `houses`: streets and houses you walked (gold);
  * - `seen`: the seen memory, one z17 raster tile per record (`{ key, data: Uint8Array }`);
- * - `seenHouses`, `places`: houses and landmarks you have seen (moonlit, labelled);
+ * - `seenHouses`: houses you have seen (moonlit);
  * - `walks`, `meta`: walk records, the walk in progress, and since when walks light whole lines.
  */
-export type StoreName = 'lit' | 'walks' | 'houses' | 'seen' | 'seenHouses' | 'places' | 'meta';
+export type StoreName = 'lit' | 'walks' | 'houses' | 'seen' | 'seenHouses' | 'meta';
 
 export interface Storage {
   get<T>(store: StoreName, key: string): Promise<T | undefined>;
@@ -28,7 +28,8 @@ const DB_NAME = 'wanderlight';
 /**
  * v2 added lit houses and cached building cells. v3 reads streets and houses from the map tiles
  * (which the service worker caches), so the street and building caches of v1-v2 are dropped.
- * v4 adds what you have seen: the seen memory, seen houses and landmarks.
+ * v4 adds what you have seen: the seen memory and seen houses.
+ * Until December 2026 it also kept landmarks, in a store `places` that nothing reads any more.
  */
 const DB_VERSION = 4;
 const KEYED: Record<Exclude<StoreName, 'meta'>, string> = {
@@ -37,7 +38,6 @@ const KEYED: Record<Exclude<StoreName, 'meta'>, string> = {
   houses: 'id',
   seen: 'key',
   seenHouses: 'id',
-  places: 'id',
 };
 const DROPPED = ['cells', 'bldCells'];
 

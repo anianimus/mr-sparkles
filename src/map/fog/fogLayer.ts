@@ -9,7 +9,8 @@ import {
   type Origin, type Sweep,
 } from './geometry';
 import { MaskMemo, type MaskInputs, type MaskLight } from './maskMemo';
-import { MoonHouses, SeenTextures } from './seenLayer';
+import { MoonHouses } from './moonHouses';
+import { SeenTextures } from './seenTiles';
 import { ShadowCaster } from './shadows';
 import * as S from './shaders';
 

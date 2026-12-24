@@ -60,18 +60,6 @@ export class GridIndex<T extends Indexable> {
     return true;
   }
 
-  /** Replaces the stored object for an id (same bbox assumed), or inserts it. */
-  upsert(item: T): void {
-    const old = this.items.get(item.id);
-    if (!old) {
-      this.insert(item);
-      return;
-    }
-    if (old === item) return;
-    this.remove(item.id);
-    this.insert(item);
-  }
-
   remove(id: string): boolean {
     const item = this.items.get(id);
     if (!item) return false;

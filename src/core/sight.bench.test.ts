@@ -64,7 +64,7 @@ describe.skipIf(!AREA.length || !SIM.length)('sight benchmark', () => {
         const t2 = performance.now();
         grid.paint(sight, light);
         const t3 = performance.now();
-        memory.look({ lon: p.lon, lat: p.lat, heading: p.heading, cone: 1 }, occ, [], 0);
+        memory.look({ lon: p.lon, lat: p.lat, heading: p.heading, cone: 1 }, occ, 0);
         const t4 = performance.now();
         if (!measure) continue;
         ms.gather += t - t0;

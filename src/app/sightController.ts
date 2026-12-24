@@ -2,7 +2,7 @@ import { HeadingFusion } from '../core/heading';
 import type { MotionFrame } from '../core/motion';
 import { OccluderCache, stepOutside, type Occluders } from '../core/occluders';
 import { SeenMemory, type Look } from '../core/seenMemory';
-import type { Fix, LitHouse, SeenHouse, SeenPlace } from '../core/types';
+import type { Fix, LitHouse, SeenHouse } from '../core/types';
 import type { StreetGraph } from '../data/graph';
 import type { TileSource } from '../data/tiles';
 import { declinationDeg, decimalYear } from '../geo/declination';
@@ -24,7 +24,6 @@ interface StoredTile {
 export interface Saves {
   tiles: StoredTile[];
   houses: SeenHouse[];
-  places: SeenPlace[];
 }
 
 /** What the walker's light does this frame. */
@@ -55,7 +54,7 @@ const MAX_PENDING = 600;
  * Line of sight: your light stops at walls, and what you have seen stays moonlit. This keeps
  * the walls around you, turns your position and the way you look (compass, else the way you walk)
  * into the light the fog draws, and into "looks" that the seen memory remembers: the moonlit
- * ground, the houses and the landmarks you have seen. While the screen was locked (iPhone app),
+ * ground and the houses you have seen. While the screen was locked (iPhone app),
  * the fixes recorded meanwhile are looked from in the direction you walked.
  */
 export class SightController {
@@ -72,7 +71,6 @@ export class SightController {
   /** Replayed looks waiting for the walls around them to load. */
   private pending: Look[] = [];
   private newHouses: SeenHouse[] = [];
-  private newPlaces: SeenPlace[] = [];
   /** Tiles whose save failed, saved again with the next ones. */
   private unsaved = new Map<string, StoredTile>();
   /** Demo only: look this way (degrees), as if the phone had a compass. */
@@ -92,14 +90,12 @@ export class SightController {
 
   /** What you saw on earlier walks, back on the map. */
   async load(storage: Storage): Promise<void> {
-    const [tiles, houses, places] = await Promise.all([
+    const [tiles, houses] = await Promise.all([
       storage.getAll<StoredTile>('seen'),
       storage.getAll<SeenHouse>('seenHouses'),
-      storage.getAll<SeenPlace>('places'),
     ]);
     this.memory.grid.load(tiles.filter((t) => t.data instanceof Uint8Array));
     this.memory.loadHouses(houses);
-    this.memory.loadPlaces(places);
     for (const t of this.memory.grid.tiles.values()) this.view.fog.setSeenTile(t);
     for (const h of houses) if (!this.isLit(h.id)) this.view.fog.addSeenHouse(h, LONG_AGO);
   }
@@ -208,10 +204,9 @@ export class SightController {
   /** What changed since the last save. */
   takeSaves(): Saves {
     for (const t of this.memory.grid.takeDirty()) this.unsaved.set(t.key, { key: t.key, data: t.data });
-    const out = { tiles: [...this.unsaved.values()], houses: this.newHouses, places: this.newPlaces };
+    const out = { tiles: [...this.unsaved.values()], houses: this.newHouses };
     this.unsaved.clear();
     this.newHouses = [];
-    this.newPlaces = [];
     return out;
   }
 
@@ -219,14 +214,10 @@ export class SightController {
   giveBack(s: Saves): void {
     for (const t of s.tiles) if (!this.unsaved.has(t.key)) this.unsaved.set(t.key, t);
     this.newHouses.unshift(...s.houses);
-    this.newPlaces.unshift(...s.places);
   }
 
   get hasSaves(): boolean {
-    return (
-      this.newHouses.length > 0 || this.newPlaces.length > 0 || this.unsaved.size > 0 ||
-      this.memory.grid.dirtyCount > 0
-    );
+    return this.newHouses.length > 0 || this.unsaved.size > 0 || this.memory.grid.dirtyCount > 0;
   }
 
   /** The light comes from a spot, stepped out to the street if GPS put it inside a house. */
@@ -262,10 +253,7 @@ export class SightController {
 
   /** Remember what you see from a spot, over the walls around it. */
   private see(l: Look, occ: Occluders): void {
-    const m = metresPerDegree(l.lat);
-    const r = this.theme.fog.coneM + 15;
-    const places = this.graph.places.query([l.lon - r / m.lon, l.lat - r / m.lat, l.lon + r / m.lon, l.lat + r / m.lat]);
-    const res = this.memory.look(l, occ, places, Date.now());
+    const res = this.memory.look(l, occ, Date.now());
     for (const t of res.tiles) this.view.fog.setSeenTile(t);
     if (res.houses.length) {
       const t0 = pageTime();
@@ -274,6 +262,5 @@ export class SightController {
         if (!this.isLit(h.id)) this.view.fog.addSeenHouse(h, t0 + Math.random() * 0.25);
       }
     }
-    this.newPlaces.push(...res.places);
   }
 }

@@ -119,7 +119,7 @@ The iPhone app asks for location only *While Using the App*.
 - **Fog on the GPU.** One MapLibre layer draws the fog, the lit streets, and the shadows every wall casts in your light.
 
 The stack: TypeScript and Vite, MapLibre GL with custom WebGL layers, OpenFreeMap vector tiles, and a Capacitor shell with Swift GPS for iPhone.
-[More under the hood](docs/guide.md#under-the-hood), and why it is built this way in the [decision records](docs/adr/README.md).
+How each part works, and why, is in the [decisions](docs/adr/), one file per area.
 
 # Build from source
 
@@ -138,8 +138,8 @@ The [guide](docs/guide.md) covers the iPhone app and TestFlight.
 # Contributing
 
 Read [AGENTS.md](AGENTS.md) for the invariants and the code style, and the [product brief](docs/brief.md) before you write words that people read.
-Read the [decision records](docs/adr/README.md) for the area you change, and add one in the same pull request when your change makes or reverses a decision.
-This repository is public: keep secrets, account details and personal data out of every commit, as [ADR 0014](docs/adr/0014-agents-keep-private-data-out-of-git.md) lists.
+Read the [decisions](docs/adr/) for the area you change, and edit them in the same pull request when your change makes or reverses one.
+This repository is public: keep secrets, account details and personal data out of every commit, as AGENTS.md lists.
 
 ---
 

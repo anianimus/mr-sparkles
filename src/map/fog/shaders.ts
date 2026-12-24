@@ -8,7 +8,7 @@
  *    B = your beam as if no wall stood in it, which lights the roofs in it (ADR 0026);
  *    A = your beam: the cone of sight ahead of you while you walk.
  *    A then goes dark behind every wall that faces you (shadows.ts): light stops at walls.
- *    A second mask of the same size holds what you have seen (seenLayer.ts), in R.
+ *    A second mask of the same size holds what you have seen (seenTiles.ts), in R.
  * 2. Composite (on screen): fog with drifting mist everywhere the mask is dark, soft edges, a thin
  *    rim, the flash, and your flashlight: a beam that lights up the mist it passes through. Where you have seen, the fog thins and the mist turns
  *    to moonlight.

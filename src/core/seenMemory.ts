@@ -3,8 +3,8 @@ import { wmX, wmY } from '../map/fog/geometry';
 import type { Theme } from '../theme';
 import { stepOutside, wmPerMetre, type Occluders } from './occluders';
 import { SeenGrid, type LightShape, type SeenTile } from './seen';
-import { computeSight, newSight, sightDistance, type Sight } from './sight';
-import type { Place, SeenHouse, SeenPlace } from './types';
+import { computeSight, newSight, type Sight } from './sight';
+import type { SeenHouse } from './types';
 
 /** One look around: where you stand, where you face (null: no heading), the cone's strength 0..1. */
 export interface Look {
@@ -17,7 +17,6 @@ export interface Look {
 export interface LookResult {
   tiles: SeenTile[];
   houses: SeenHouse[];
-  places: SeenPlace[];
 }
 
 const RAD = Math.PI / 180;
@@ -25,8 +24,6 @@ const PI = Math.PI;
 const TAU = 2 * PI;
 /** A ray counts as "in the beam" this far past the cone's inner half-angle. */
 const BEAM_SLACK = 9 * RAD;
-/** Landmarks sit inside the house the ray stopped at: they count this far behind its wall (m). */
-const PLACE_BEHIND_M = 12;
 /** Sight reaches a little past the light, so walls at its very edge still stop it (m). */
 const SIGHT_SLACK_M = 4;
 /** A look this close to the last one (m, degrees, cone strength) adds nothing new. */
@@ -36,10 +33,9 @@ const SAME_CONE = 0.1;
 /** The cone counts as "on" for seen houses from this strength. */
 const CONE_ON = 0.5;
 /** What a look that adds nothing returns (shared, frozen: do not change it). */
-const NOTHING: LookResult = { tiles: [], houses: [], places: [] };
+const NOTHING: LookResult = { tiles: [], houses: [] };
 Object.freeze(NOTHING.tiles);
 Object.freeze(NOTHING.houses);
-Object.freeze(NOTHING.places);
 Object.freeze(NOTHING);
 
 const wrap = (a: number): number => {
@@ -49,11 +45,10 @@ const wrap = (a: number): number => {
   return d;
 };
 
-/** What one look adds to what you have seen: tiles of the seen raster, houses and landmarks. */
+/** What one look adds to what you have seen: tiles of the seen raster and houses. */
 export class SeenMemory {
   readonly grid = new SeenGrid();
   readonly houses = new GridIndex<SeenHouse>();
-  readonly places = new GridIndex<SeenPlace>();
   private readonly sight: Sight = newSight(4096);
   private readonly light: LightShape = { lantern: 0, cone: 0, dir: 0, inner: 0, outer: 0, coneOn: 0 };
   private last = { x: Number.NaN, y: Number.NaN, heading: null as number | null, cone: 0, version: -1 };
@@ -64,23 +59,13 @@ export class SeenMemory {
     for (const h of r) this.houses.insert(h);
   }
 
-  loadPlaces(r: Iterable<SeenPlace>): void {
-    for (const p of r) this.places.insert(p);
-  }
-
-  /** The sight of the last look that was not skipped (WM units), e.g. for debugging overlays. */
-  get lastSight(): Sight {
-    return this.sight;
-  }
-
   /**
    * See from a spot: steps out of a house if inside one, computes the sight over `occ`, paints
    * the grid, and returns houses hit within reach (theme.seen.beamM inside the cone,
-   * aroundM elsewhere) and landmarks within reach whose spot is visible or just behind the wall
-   * the ray stopped at (shops sit inside houses). Skips looks that add nothing new (same spot
-   * within ~1.5 m and heading within ~6°). What it returns is already stored here.
+   * aroundM elsewhere). Skips looks that add nothing new (same spot within ~1.5 m and heading
+   * within ~6°). What it returns is already stored here.
    */
-  look(l: Look, occ: Occluders, places: Iterable<Place>, now: number): LookResult {
+  look(l: Look, occ: Occluders, now: number): LookResult {
     const { fog, seen } = this.theme;
     const m2u = wmPerMetre(l.lat);
     const [x, y] = stepOutside(occ, wmX(l.lon), wmY(l.lat), m2u);
@@ -118,22 +103,8 @@ export class SeenMemory {
       houses.push(h);
     }
 
-    const found: SeenPlace[] = [];
-    const behind = PLACE_BEHIND_M * m2u, far = (Math.max(seen.beamM, seen.aroundM) + 1) * m2u;
-    for (const p of places) {
-      if (this.places.has(p.id)) continue;
-      const dx = wmX(p.lon) - x;
-      if (dx > far || dx < -far) continue;
-      const dy = wmY(p.lat) - y;
-      if (dy > far || dy < -far) continue;
-      const d = Math.sqrt(dx * dx + dy * dy), a = Math.atan2(dy, dx);
-      if (d > reachAt(a) || d > sightDistance(s, a) + behind) continue;
-      const sp: SeenPlace = { ...p, seenAt: now };
-      this.places.insert(sp);
-      found.push(sp);
-    }
-    if (!tiles.length && !houses.length && !found.length) return NOTHING;
-    return { tiles, houses, places: found };
+    if (!tiles.length && !houses.length) return NOTHING;
+    return { tiles, houses };
   }
 
   private same(x: number, y: number, heading: number | null, cone: number, version: number, m2u: number): boolean {

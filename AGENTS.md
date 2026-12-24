@@ -1,15 +1,26 @@
 # Agent rules
 
-The rules in this file apply to all code in the repository.
-Domain rules live in `.agents/skills/`, as plain Markdown in the Agent Skills format that belongs to no particular tool, one folder per skill.
-`.claude/skills` links to it.
-Today there is one: `adr`, which records a decision.
+Mr. Sparkles is a free iOS walking app where a little character with a flashlight lights up your city, one street at a time, as you walk it.
+It is one web app: in its iPhone shell it records real walks, and in any browser it is a demo on a scripted walk through the West Village in New York.
+
+## Read little
+
+You pay for every line you read on every step after it, so a small change must stay small (ADR 0041).
+
+- Find the place with `grep -n`, then read that range.
+  Read a whole file only when it is short, and never the same lines twice.
+- Read one file of `docs/adr/`: the one for the area you change.
+- Never print `src/site/city.json`, `package-lock.json`, `project.pbxproj` or `dist/`.
+- Check the running app with numbers: `__sparkles.summary()`, `getComputedStyle`, `getBoundingClientRect`.
+  Take a screenshot only to judge a look, at 390 × 844, one per state that changed.
+- Update a fact in its one home: rules here, why in `docs/adr/`, how to run and ship in `docs/guide.md`.
+  Do not repeat it elsewhere.
+- `src/size.test.ts` fails when a file grows too long: split it by what changes together.
 
 ## This repository is public
 
-Everything that lands in git is public at once, and it stays public: removing a line later does not remove it from history.
-That covers code, comments, docs, decision records, images, commit messages, branch names, and pull request titles and bodies.
-Before you write any of them, keep out:
+Everything that lands in git is public at once, and stays in the history: code, comments, docs, images, commit messages, branch names, and pull request titles and bodies.
+Keep out:
 
 - **Secrets:** keys, tokens, passwords, certificates, `.p8` files, provisioning profiles, `.env` files.
 - **Account details:** Apple team IDs, App Store Connect key and issuer IDs, Apple Accounts, any account or customer number.
@@ -18,147 +29,81 @@ Before you write any of them, keep out:
 - **Machines:** local paths such as `/Users/<name>`, device names, serial numbers, IP addresses, private URLs.
 - **Media** that shows any of the above, or carries location metadata.
 
-A script that needs an account detail reads it from the environment and names the variable, never the value.
-Picking a team in Xcode writes it into `ios/App/App.xcodeproj`: leave that change out of the commit.
-No hook and no scan check for these: you are the guard, so read each file, commit subject and pull request title for them before you write it.
-The repository's own public URLs, such as its GitHub Pages address, are fine.
+A script reads an account detail from the environment and names the variable, never the value.
+Picking a team in Xcode writes it into `ios/App/App.xcodeproj`: leave that out of the commit.
+No hook and no scan check any of this (ADR 0014): read each file, commit subject and pull request title for it before you write it.
 When you are not sure, leave it out and ask.
-[ADR 0014](docs/adr/0014-agents-keep-private-data-out-of-git.md) records why.
 
 ## Demo data only
 
-This repository leaked once: an agent traced a real walk from a screenshot the user shared, added it as a second demo walk with a benchmark on local data of that area, and moved tests and comments to that city.
-So the code, and every agent that works on it, meets demo data only:
+This repository leaked a real walk once, traced by an agent from a screenshot.
 
-- **Every place is New York.**
-  Coordinates, street names, shops and walks in code, tests, comments, docs and examples come from the demo walk in `src/platform/simRoute.ts`, a loop through the West Village, or are made up inside New York (ADR 0021).
-- **Data comes from tracked files.**
-  Code, tests, benchmarks and scripts read only files that git tracks, and a fixture is written by hand or computed.
-  When a task seems to need a real trace, a stored walk or a file from outside the checkout, ask the user for a demo stand-in.
-- **The app runs as `?sim`.**
-  Open it with `?sim` or `?sim=fast` for every check, screenshot and recording: the map then shows the demo walk and keeps its own records.
-- **Scratch is demo too.**
-  `.context/` holds prototypes and captures of the demo walk; a real trace lives outside every checkout.
+- **Every place is New York:** coordinates, streets, shops and walks in code, tests, comments and docs come from `src/platform/simRoute.ts`, or are made up inside New York.
+- **Data comes from tracked files.** A fixture is written by hand or computed.
+  When a task seems to need a real trace, a stored walk or a file from outside the checkout, ask for a demo stand-in.
+- **The app runs as `?sim`** or `?sim=fast` for every check, screenshot and recording.
+- **Scratch is demo too:** `.context/` holds prototypes and captures of the demo walk only.
 - **What you learn about the user stays in the chat.**
-  A name, an address, a place or a path that you meet on the machine, in the chat or in a tool result reaches no file, commit subject, branch name or pull request.
-  A screenshot, a recording or a file the user shares shows you the problem: rebuild what it shows on the demo walk.
+  A name, an address, a place or a path reaches no file, commit subject, branch name or pull request.
+  A screenshot or a file the user shares shows you the problem: rebuild what it shows on the demo walk.
 
 ## Words
 
-Never write the phrase "for good" in this repository: not in the app, the website, code, comments, docs, commit subjects, branch names or pull requests.
+Never write the phrase "for good" in this repository, in any file, commit subject, branch name or pull request.
 Say what happens instead: a street you walk lights up and stays lit.
-Only this rule and its record, [ADR 0037](docs/adr/0037-one-phrase-is-never-written-here.md), name it; the records before it are history and keep their text.
-
 The name is always "Mr. Sparkles", with the dot.
-`docs/brief.md` is the owner's product brief: read it before you write or change a text that a walker or a visitor reads, and keep to its facts, its tone and its lists of words to use and to avoid.
-Ask the owner for a fact that the brief does not have ([ADR 0038](docs/adr/0038-the-copy-follows-one-brief.md)).
+Before you change a text that a walker or a visitor reads, read `docs/brief.md` and keep to its facts, tone and words; ask the owner for a fact it does not have.
 
-## Decisions
+## Invariants
 
-`docs/adr/` records why Mr. Sparkles is built the way it is, one decision per file, listed in `docs/adr/README.md`.
-Development is ADR-driven: read the records for the area before you change it, and decide in a record before you build.
-A change that makes or reverses a decision carries its ADR, written with the `adr` skill, in the same pull request.
-Features and fixes inside an existing decision need no ADR.
-
-## Product
-
-Mr. Sparkles is a free iOS walking app where a little character with a flashlight lights up your city, one street at a time, as you walk it.
-It is preparing for launch, and `docs/brief.md` says who it is for.
-The city starts in fog, and every street you walk lights up in one of four moon tints, with its houses and its name, and stays lit (ADR 0019).
-It is one web app: in its native iPhone shell it records real walks, and in any browser it is a demo that walks a scripted loop through the West Village in New York and then wanders on, unlit streets first, for as long as it is open (ADR 0013, ADR 0021).
-A page of its own, `landing-page/`, is the website for ads: one short walk that shows what the app does, then his face, close up, that tells about it and offers it (ADR 0036).
-The demo reads nothing live from the phone: no location and no compass, so its beam follows the demo walk (ADR 0027).
-Once a street is lit, each demo walk wanders from the loop's start instead, and the demo's settings can clear its lit streets (ADR 0025).
-A demo walk only walks until buttons on the map, which come with a tap, hold one of Mr. Sparkles' moments, such as standing or no GPS, or meet them all in turn (ADR 0034).
-
-Every change keeps these invariants:
-
-- **On the phone.** Walks, lit streets and the seen memory stay on the device: IndexedDB through `src/platform/storage.ts`, and the few boot values in `localStorage`.
+- **On the phone.** Walks, lit streets and the seen memory stay on the device.
   No account, no server, no analytics; apart from the app, every request goes to the tile host (ADR 0001).
-- **Real walking only.** Only filtered GPS steps light a street, and a walk is matched to the streets as a whole, so it lights one unbroken line (ADR 0039).
-  Nothing lights from a tap (ADR 0004).
-  The browser's demo walk sends its scripted fixes through the same filter, into records of its own.
-- **One app.** The iPhone app is the web app in a Capacitor shell.
-  Native code does only what the web cannot: record with the screen locked (ADR 0002).
-- **First paint first.** `index.html` paints the start screen before any script runs, and nothing may delay it (ADR 0007).
-- **Frame budget.** A walker who stands still costs almost nothing: drawing slows down and skips work when nothing changes (ADR 0008).
+- **Real walking only.** Only filtered GPS steps light a street, as one unbroken line; nothing lights from a tap (ADR 0004, ADR 0039).
+- **One app.** The iPhone app is the web app in a Capacitor shell; native code only records with the screen locked (ADR 0002).
+- **First paint first.** The page paints the start screen before any request, and nothing may delay it (ADR 0007).
+- **Frame budget.** A walker who stands still costs almost nothing (ADR 0008).
 
-## Stack
+## Where things are
 
-- TypeScript and Vite, with no UI framework.
-- MapLibre GL for the map, with custom WebGL layers for the fog and the shadows (`src/map/fog/`).
-- OpenFreeMap vector tiles (OpenMapTiles schema), decoded in a worker into the map, the street graph and the houses (`src/data/`).
-- Capacitor for the iPhone app, Swift for its background GPS (`ios/App/App/`).
-- Vitest for unit tests.
+| Area | Code | Decisions, in `docs/adr/` |
+| --- | --- | --- |
+| What lights a street | `src/core/`, `src/geo/`, `src/app/lighting.ts` | `lighting.md` |
+| Tiles, map, fog, beam, colours, frame loop | `src/data/`, `src/map/`, `src/theme.ts`, `src/app/drawing.ts`, `src/app/sightController.ts` | `map.md` |
+| Him, his moods, the settings | `src/ui/ghost.ts`, `src/map/puckLayer.ts`, `src/ui/settings.ts` | `walker.md` |
+| Start, card, summary, share | `index.html`, `src/page/` (its CSS and boot scripts), `src/ui/` | `screens.md` |
+| Walk start to end, wiring | `src/app/app.ts`, `src/app/session.ts` | the area it touches |
+| Saved data | `src/platform/storage.ts` | `storage.md` |
+| Demo walk | `src/platform/simLocation.ts` | `demo.md` |
+| iPhone, CI, TestFlight | `ios/App/App/`, `src/platform/native*.ts`, `scripts/`, `.github/workflows/` | `iphone-and-release.md` |
+| Website | `landing-page/`, `src/site/` | `website.md` |
+| Names, copy, repository rules | `docs/brief.md`, `src/words.test.ts` | `repository.md` |
 
-## Layout
-
-- `src/core/`: pure logic, each module with its test: GPS filter, motion, matching a walk to streets, mending earlier walks, blocks, the ways he looks before a walk, progress, walk stats, walls and line of sight, seen memory, heading, standing still, riding and signal.
-- `src/geo/`: geometry, pieces, spatial index.
-- `src/data/`: tile decoder and parser, tile source, street graph. `tileUrl.ts` is the one place the tile URL lives.
-- `src/platform/`: the iPhone app's location, the demo walk, wake lock, storage, compass.
-- `src/map/`: style, GPU fog, shadows, seen memory, walker, follow camera, street names in their moon tints.
-- `src/ui/`: start screen, settings, walk stats and the share image, notices, Mr. Sparkles the ghost light (or the moth or star the walker picks) and how he feels.
-- `src/app/`: the controller.
-- `index.html`: the start screen, the flashlight switch over the live map (ADR 0040), its CSS and its scripts, inline.
-- `landing-page/index.html` and `src/site/`: the website, its words and CSS inline, its walk drawn on a canvas from `city.json`; the iPhone app leaves it out.
-- `ios/`: the Xcode project and the native GPS plugin.
-- `scripts/make-icons.mjs` draws the app icons, the iPhone one too; `scripts/make-walk-city.mjs` makes the website's `city.json`; `scripts/testflight.sh` uploads to TestFlight.
-- `docs/guide.md`: how to run, install and ship it, and how it works under the hood. `docs/brief.md`: what the app is, for whom, and how to write about it. `docs/adr/`: why.
+A change that makes or reverses a decision edits its section first, with the `adr` skill, in the same pull request.
 
 ## Commands
 
-- `npm run dev` serves the app at `localhost:5173`, where it is the demo: the switch starts a walk on a scripted route without GPS and then never stops, with records apart from real walks.
-  `?sim=fast` walks it at 10× speed, and `localhost:5173/landing-page/` is the website.
-- `npm test` runs the unit tests, `npm run typecheck` type-checks, `npm run build` does both and builds into `dist/`.
-- `npm run ios` builds, copies the web app into `ios/` and opens Xcode; `npm run ios:sync` only builds and copies, without the website.
-  Real GPS is tested only in the iPhone app, run from Xcode or installed from TestFlight.
-- `npm run ios:testflight` uploads a build to TestFlight with an App Store Connect API key from the environment (ADR 0016).
-  `xcodebuild` resolves Swift packages in a sandbox of its own, so run it outside any other sandbox.
-- CI: `.github/workflows/ios.yml` tests and builds the iPhone app on every pull request, and uploads `main` to TestFlight on every push; `.github/workflows/ios-retry.yml` re-runs it when no Mac runner was free; `.github/workflows/pages.yml` deploys `main` to GitHub Pages as the public demo and the website.
+- `npm run dev` serves the demo at `localhost:5173/?sim=fast` (10× speed) and the website at `/landing-page/`.
+- `npm test`, `npm run typecheck`, and `npm run build`, which does both and builds `dist/`.
+- `npm run ios` builds and opens Xcode, `npm run ios:sync` only builds and copies.
+  `xcodebuild` resolves Swift packages in a sandbox of its own, so run it outside any other.
+- Every push to `main` ships: to TestFlight and to GitHub Pages.
 - Commit subjects and pull request titles are plain imperative sentences that say what changes for the walker, as `git log` shows.
 
 ## Code: lazy senior developer
 
-Lazy means efficient, not careless.
-The best code is the code never written.
-Lazy means less code, not less effort: understanding, root cause, and verification still get full effort.
+The best code is the code never written: less code, not less effort.
+Understand the problem and trace the real flow first, then stop at the first rung that holds:
 
-Understand the problem first.
-Read the task and the code it touches, and trace the real flow end to end.
-Then stop at the first rung that holds:
+1. Does this need to be built at all?
+2. Does it already exist in this codebase? Reuse it.
+3. Does the standard library, the platform or an installed dependency do it? Use it.
+4. Can it be one line?
+5. Only then write the minimum that works.
 
-1. Does this need to be built at all? (YAGNI)
-2. Does it already exist in this codebase? Reuse the helper, util, or pattern that is already here.
-3. Does the standard library do this? Use it.
-4. Does a native platform feature cover it? Use it.
-5. Does an already-installed dependency solve it? Use it.
-6. Can this be one line? Make it one line.
-7. Only then: write the minimum code that works.
-
-Bug fix = root cause, not symptom.
-A report names a symptom.
-Grep every caller of the function you touch and fix the shared function once.
-One guard there is a smaller diff than one per caller, and a fix on only the path the ticket names leaves sibling callers broken.
-
-Rules:
-
-- No abstractions or boilerplate that nobody asked for.
-- No new dependency if you can avoid it.
-- Deletion over addition. Boring over clever. Fewest files possible.
-- Shortest working diff wins, but only once you understand the problem.
-  The smallest change in the wrong place is not lazy, it is a second bug.
-- Complex request? Ship the lazy version and question it in the same response: "Did Y, it covers X. Need full X? Say so."
-- Two stdlib options of the same size? Pick the one that is correct on edge cases.
-- Mark deliberate simplifications that cut a real corner with a known ceiling (global lock, O(n²) scan, naive heuristic) with a `ponytail:` comment.
-  Name the ceiling and the upgrade path.
-
-Never lazy about:
-
-- Understanding the problem. A small diff you do not understand is laziness dressed up as efficiency.
-- Input validation at trust boundaries, error handling that prevents data loss, security, privacy, and accessibility.
-- Calibration that real hardware needs. GPS drifts, and a compass reads off.
-- Anything explicitly requested.
-- Tests. Lazy code without its check is unfinished.
-  Non-trivial logic leaves ONE runnable check behind: the smallest thing that fails if the logic breaks (an assert-based self-check or one small test file, no frameworks, no fixtures).
-  Trivial one-liners need no test.
+- A bug fix goes to the root cause: grep every caller, and fix the shared function once.
+- No abstraction, boilerplate or dependency that nobody asked for.
+  Deletion over addition, boring over clever, fewest files.
+- A complex request gets the simple version, with the question whether more is needed.
+- Mark a shortcut with a known ceiling with a `ponytail:` comment that names the ceiling and the way up.
+- Never lazy about: input validation at trust boundaries, error handling that prevents data loss, security, privacy, accessibility, calibration for real GPS and compass, and anything asked for explicitly.
+- Logic that is not trivial leaves one small test that fails when it breaks.

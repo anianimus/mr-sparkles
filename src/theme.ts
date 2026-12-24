@@ -1,7 +1,7 @@
 /**
  * The Moon lantern look of the map (ADR 0019): an ink-blue city in night fog, every walked street
  * a thread in one of four soft moon tints, and your milky lilac flashlight. The splash
- * and HUD read the same palette as CSS custom properties from the inline style in index.html,
+ * and HUD read the same palette as CSS custom properties from src/page/base.css, inline in index.html,
  * which has to paint before any script loads; keep the two in step.
  */
 export interface Theme {
@@ -96,8 +96,8 @@ export interface Theme {
     /** Light on the walls that face your flashlight right now. */
     facade: string;
     /**
-     * How far sight is remembered (m): in the beam ahead of you, and all around you. Houses and
-     * landmarks hit by your sight within this reach become seen.
+     * How far sight is remembered (m): in the beam ahead of you, and all around you. Houses
+     * hit by your sight within this reach become seen.
      */
     beamM: number;
     aroundM: number;
