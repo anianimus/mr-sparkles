@@ -86,6 +86,10 @@ After the walk, the map shows all of it, brighter than the streets you lit befor
 Some walks get a badge, such as your 100th street, your longest walk or a walk at full moon.
 Share makes a picture of your lit streets and numbers on the phone, without the map or street names.
 
+<p align="center">
+  <img src="docs/images/summary.jpg" width="250" alt="After a walk: the whole walk glows on the map of the West Village, brighter than the streets lit before. Below, a badge says your 10th street, with 6 new streets, 2.41 km, 27 min and 15 streets lit so far, over Done and Share.">
+</p>
+
 ---
 
 # Install

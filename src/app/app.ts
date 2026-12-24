@@ -571,6 +571,8 @@ export async function startApp(): Promise<void> {
     const h = view.map.getContainer().clientHeight;
     const gear = document.getElementById('wl-set-open')!.getBoundingClientRect().bottom;
     const cardTop = document.querySelector('.wl-card')?.getBoundingClientRect().top ?? h * 0.45;
+    // The map adds this to what it keeps free already, and the screen before a walk may have left some.
+    view.map.setPadding(NO_PADDING);
     view.map.fitBounds([[w, so], [e, n]], {
       padding: { top: Math.max(48, gear + 12), bottom: Math.max(40, Math.round(h - cardTop + 56)), left: 32, right: 32 },
       maxZoom: 16.5,
