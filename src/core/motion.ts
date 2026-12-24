@@ -116,6 +116,13 @@ export class Motion {
     this.cone = 0;
   }
 
+  /** The flashlight is on already, pointing this way: it holds as if you had just walked there. */
+  face(heading: number, now: number): void {
+    this.heading = this.targetHeading = heading;
+    this.headingAt = now;
+    this.cone = 1;
+  }
+
   /** Jump the drawn walker to its target (after the tab was hidden, say). */
   snap(): void {
     if (!this.ready) return;

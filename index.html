@@ -28,22 +28,13 @@
         var cap = window.Capacitor, sim = !(cap && cap.isNativePlatform && cap.isNativePlatform());
         // The demo walk keeps its own records, apart from real ones.
         var sfx = sim ? '-ny' : '';
-        window.__wl = { sim: sim, sfx: sfx, tapped: 0, app: null };
-        // Who walks, picked in the settings (ADR 0022): the start screen shows him (src/ui/settings.ts).
-        var set = json('wl-settings'), who = set && set.walker;
-        h.classList.add('wl-w-' + (who === 'moth' || who === 'star' ? who : 'ghost'));
-        // His beam there is as long and as wide as the settings say, a pixel a metre; the limits
-        // and defaults are REACH_M, HALF_DEG and DEFAULTS in src/ui/settings.ts.
-        function num(v, lo, hi, d) {
-          return typeof v === 'number' && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d;
-        }
-        h.style.setProperty('--wl-reach', num(set && set.reachM, 70, 150, 110) + 'px');
-        h.style.setProperty('--wl-half', num(set && set.halfDeg, 15, 40, 27) + 'deg');
+        window.__wl = { sim: sim, sfx: sfx, tapped: 0, slide: 0, app: null };
         // The map's worker comes down alongside the app instead of after it (see vite.config.ts).
         var wk = '%WL_WORKER%';
         if (wk) fetch(wk).then(function (r) { return r.arrayBuffer(); }).catch(function () {});
         if (get('wl-walking' + sfx)) h.classList.add('wl-walking');
-        var pos = json('wl-pos' + sfx);
+        // Before its first walk, the demo opens where that walk starts (written in by vite.config.ts).
+        var pos = json('wl-pos' + sfx) || (sim ? JSON.parse('%WL_DEMO%') : null);
         if (!pos || !isFinite(pos.lon) || !isFinite(pos.lat)) return;
         h.classList.add('wl-has-map');
         var t = get('wl-tiles');
@@ -157,7 +148,8 @@
       .maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan,
       .maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan .maplibregl-canvas { touch-action: none; }
 
-      /* ---- Start screen ---- */
+      /* ---- Start screen (ADR 0040): before a walk, the live map with the switch at its bottom, and
+         every touch beside the switch is the map's; after a walk, the summary over the map. ---- */
       .wl-splash {
         position: fixed;
         inset: 0;
@@ -167,9 +159,12 @@
         align-items: center;
         overflow-y: auto;
         padding: calc(var(--top) + 24px) 24px calc(var(--bottom) + 22px);
+        pointer-events: none;
         transition: opacity 0.5s ease, visibility 0s linear 0.5s;
       }
-      /* No map yet: a solid night with the moon's glow, faded out once the map is drawn behind. */
+      .wl-splash:has(.wl-summary), .wl-switch, .wl-msg, .wl-fine a { pointer-events: auto; }
+      /* Nowhere to show yet, on the iPhone app's first open: a night with the moon's glow, until the
+         phone says where you are. */
       .wl-splash::before {
         content: '';
         position: fixed;
@@ -179,7 +174,8 @@
         transition: opacity 0.9s ease;
       }
       .wl-has-map .wl-splash::before { opacity: 0; }
-      .wl-walking .wl-splash { opacity: 0; visibility: hidden; pointer-events: none; }
+      .wl-walking .wl-splash { opacity: 0; visibility: hidden; }
+      .wl-walking .wl-splash, .wl-walking .wl-splash * { pointer-events: none; }
       .wl-card {
         position: relative;
         margin-top: auto;
@@ -189,7 +185,7 @@
         flex-direction: column;
         text-wrap: pretty;
       }
-      /* The card sits on night that fades up into the map or the fog: your streets show above. */
+      /* The card sits on night that fades up into the map: your streets show above. */
       .wl-card::before {
         content: '';
         position: absolute;
@@ -200,63 +196,46 @@
         bottom: calc(-1 * (var(--bottom) + 22px));
         transform: translateX(-50%);
         background: linear-gradient(180deg, rgba(21, 21, 46, 0) 0, rgba(21, 21, 46, 0.86) 40px, var(--bg) 64px);
-        transition: opacity 0.9s ease;
       }
+      .wl-card:not(.wl-summary)::before { top: -110px; background: linear-gradient(0deg, rgba(21, 21, 46, 0.94) 20%, rgba(21, 21, 46, 0.72) 52%, rgba(21, 21, 46, 0)); }
 
-      /* ---- Before every walk: Mr. Sparkles in the fog (ADR 0012, ADR 0029) ----
-         He wanders over a fogged picture of the demo city, a drag moves him, and where he has been
-         stays lit. The script at the end of the body brings it to life; before it runs he floats in
-         the night with his flashlight on. */
-      .wl-scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; touch-action: none; cursor: grab; }
-      .wl-scene:active { cursor: grabbing; }
-      /* He covers your map before every walk, in the app and the demo alike; the summary after a
-         walk shows the map (ADR 0029). */
-      .wl-splash:has(.wl-summary) .wl-scene { display: none; }
-      /* At two thirds of the capture's pixels the blocks read as blocks; --cx/--cy is where he wanders. */
-      .wl-scene[data-live] { background: #15152e url(/welcome.jpg) no-repeat calc(var(--cx) - 260px) calc(var(--cy) - 300px) / 520px auto; }
-      .wl-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-      .wl-scene__warm { mix-blend-mode: soft-light; opacity: 0.55; }
-      .wl-scene__fog { opacity: 0.96; }
-      .wl-spk { position: absolute; left: 50%; top: 38%; width: 0; height: 0; pointer-events: none; }
-      .wl-spk svg { position: absolute; left: -75px; top: -75px; width: 150px; height: 150px; overflow: visible; }
-      .wl-spk svg * { transform-box: fill-box; transform-origin: center; }
-      /* Mr. Sparkles, the ghost light (ADR 0018), as src/ui/ghost.ts draws him walking: he faces the
-         way he wanders (--f, set by the scene's script). */
-      .wl-spk__turn { transform: scaleX(var(--f, 1)); }
-      /* The walker picked in the settings (ADR 0022), named by a class the boot script sets. */
-      .wl-spk [data-w] { display: none; }
-      .wl-w-ghost .wl-spk [data-w='ghost'], .wl-w-moth .wl-spk [data-w='moth'], .wl-w-star .wl-spk [data-w='star'] { display: inline; }
-      .wl-spk .wl-spk__wing { transform-origin: 100% 80%; }
-      .wl-spk .wl-spk__tail { transform-origin: 100% 50%; }
-      /* His flashlight, as the map draws it (ADR 0020): only its beam, white and crisp, at full
-         strength to 4° inside its edge and to 70% of its reach. The sides come from the conic
-         gradient, the reach from the mask; --r is the reach and --h the half-angle, from the
-         settings (ADR 0022) through --wl-reach and --wl-half. */
-      .wl-spk__beam {
-        --r: var(--wl-reach, 110px);
-        --h: var(--wl-half, 27deg);
-        position: absolute;
-        left: calc(-1 * var(--r));
-        top: calc(-1 * var(--r));
-        width: calc(2 * var(--r));
-        height: calc(2 * var(--r));
-        mix-blend-mode: screen;
-        background: conic-gradient(from calc(-1 * var(--h)), rgba(232, 229, 255, 0) 0deg, rgba(232, 229, 255, 0.78) 4deg, rgba(232, 229, 255, 0.78) calc(2 * var(--h) - 4deg), rgba(232, 229, 255, 0) calc(2 * var(--h)));
-        transform: rotate(var(--a, 0deg));
-        -webkit-mask: radial-gradient(circle closest-side, rgba(0, 0, 0, 0.25) 2%, #000 15%, #000 70%, transparent 100%);
-        mask: radial-gradient(circle closest-side, rgba(0, 0, 0, 0.25) 2%, #000 15%, #000 70%, transparent 100%);
+      /* The flashlight switch: --s is how far it is slid, 0..1, set by the script at the end of the
+         body, and his beam on the map opens with it. The knob runs over the width less 70 px. */
+      .wl-switch {
+        --s: 0;
+        position: relative;
+        align-self: center;
+        width: min(330px, 100%);
+        height: 70px;
+        margin-top: 22px;
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid var(--hair);
+        border-radius: 35px;
+        background: rgba(18, 18, 42, 0.84);
+        box-shadow: inset 0 2px 12px rgba(4, 4, 16, 0.6), 0 10px 34px rgba(6, 6, 20, 0.45);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        touch-action: none;
       }
-      /* He floats, his hem sways and he blinks; untouched, he swells, to say he can be moved. */
+      .wl-summary .wl-switch { display: none; }
+      .wl-switch:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+      .wl-switch span { position: absolute; }
+      /* The track behind the knob glows, and the light falls ahead of it. */
+      .wl-switch__was { left: 0; top: 0; height: 100%; width: calc(69px + var(--s) * (100% - 70px)); border-radius: 35px; background: linear-gradient(90deg, rgba(214, 208, 255, 0.12), rgba(230, 226, 255, 0.4)); opacity: calc(var(--s) * 20); }
+      .wl-switch__ray { left: calc(58px + var(--s) * (100% - 70px)); top: 0; width: 100%; height: 100%; background: linear-gradient(90deg, rgba(236, 233, 255, 0.95), rgba(214, 208, 255, 0.5) 45%, rgba(214, 208, 255, 0.12) 100%); clip-path: polygon(0 38%, 100% -40%, 100% 140%, 0 62%); opacity: min(var(--s) * 20, 0.35 + var(--s) * 0.65); }
+      .wl-switch__text { inset: 0 18px 0 76px; display: grid; place-items: center; font-size: 18px; font-weight: 600; letter-spacing: 0.01em; color: var(--ink); opacity: calc(1 - var(--s) * 1.8); }
+      .wl-switch__knob { left: calc(6px + var(--s) * (100% - 70px)); top: 5px; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, #f6f4ff, #d2ccf8); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 4px 18px rgba(200, 195, 255, 0.35); }
+      .wl-switch__knob svg { width: 30px; height: 30px; fill: none; stroke: #24244c; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+      /* Started, and waiting for the app or for your first position. */
+      .wl-switch[aria-busy='true'] .wl-switch__knob::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; border: 2.5px solid rgba(27, 26, 60, 0.16); border-top-color: #1b1a3c; animation: wl-spin 0.8s linear infinite; }
+      /* Untouched, the knob nudges the way it slides and light runs over the words. */
       @media (prefers-reduced-motion: no-preference) {
-        .wl-spk__bob { animation: wl-drift 9s ease-in-out infinite; }
-        .wl-spk__eyes { animation: wl-blink 3.3s linear infinite; }
-        .wl-spk__wing, .wl-spk__tail { animation: wl-flap 0.9s ease-in-out infinite; }
-        .wl-spk[data-invite] .wl-spk__pop { animation: wl-swell 1.2s ease-in-out infinite; }
+        .wl-switch:not([data-on]) .wl-switch__knob { animation: wl-nudge 3.4s ease-in-out infinite; }
+        .wl-switch__text b { font-weight: inherit; background: linear-gradient(100deg, #aaa6cf 35%, #fff 50%, #aaa6cf 65%) 100% 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: wl-shine 3.4s linear infinite; }
       }
-      @keyframes wl-drift { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(3px, -3px); } 45% { transform: translate(-2px, -4.5px); } 70% { transform: translate(-3.5px, 1px); } 85% { transform: translate(1.5px, 2px); } }
-      @keyframes wl-flap { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-9deg); } }
-      @keyframes wl-blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(0.12); } }
-      @keyframes wl-swell { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.22); } }
+      @keyframes wl-nudge { 0%, 62%, 100% { transform: none; } 72% { transform: translateX(9px); } 82% { transform: translateX(0); } 88% { transform: translateX(4px); } }
+      @keyframes wl-shine { 0% { background-position: 100% 0; } 60%, 100% { background-position: -30% 0; } }
 
       /* After a walk: its new streets, large, its one special moment above them, and your walks so far (ADR 0030). */
       .wl-sum { display: none; width: 100%; flex-direction: column; align-items: center; text-align: center; }
@@ -279,10 +258,9 @@
 
       .wl-msg { margin: 20px 0 0; padding: 12px 14px; width: 100%; border-radius: 14px; background: rgba(242, 196, 214, 0.08); border: 1px solid rgba(242, 196, 214, 0.3); font-size: 14px; line-height: 1.45; text-align: left; color: #f6dbe6; }
       .wl-msg b { color: var(--ink); font-weight: 600; }
-      /* Start: a lantern of solid moonlight. */
+      /* Share: a lantern of solid moonlight. */
       .wl-go {
         position: relative;
-        margin-top: 22px;
         width: 100%;
         height: 56px;
         border: 0;
@@ -295,8 +273,7 @@
         box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 10px 30px rgba(150, 146, 230, 0.2);
         transition: transform 0.12s ease, box-shadow 0.25s ease;
       }
-      .wl-summary #wl-go { display: none; }
-      /* After a walk: Share, the lantern, and Done, quiet, back to the start screen. */
+      /* After a walk: Share, the lantern, and Done, quiet, back to the map before a walk. */
       .wl-acts { display: none; flex-direction: column; }
       .wl-summary .wl-acts { display: flex; }
       #wl-share { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 24px; }
@@ -304,46 +281,21 @@
       .wl-done { height: 44px; margin-top: 4px; border: 0; background: none; font-size: 16px; font-weight: 600; color: var(--muted); }
       .wl-done:hover { color: var(--ink); }
       .wl-done:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 12px; }
-      /* Before a walk a tap anywhere starts it (ADR 0023): Start is there only for the keyboard and
-         screen readers, and shows when it has keyboard focus. */
-      .wl-card:not(.wl-summary) .wl-go:not(:focus-visible) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-      .wl-card:not(.wl-summary)::before { opacity: 0; }
-      /* The one line before a walk: how to start it. */
-      .wl-tap { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-align: center; color: var(--muted); }
-      .wl-summary .wl-tap { display: none; }
-      @media (prefers-reduced-motion: no-preference) {
-        .wl-tap { animation: wl-breathe 3.2s ease-in-out infinite; }
-      }
-      @keyframes wl-breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
       .wl-go:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 10px 36px rgba(150, 146, 230, 0.34); }
       .wl-go:active { transform: scale(0.98); background: #f6f4ff; }
       .wl-go:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-      .wl-go[aria-busy='true'] { color: transparent; }
-      .wl-go[aria-busy='true']::after {
-        content: '';
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        width: 22px;
-        height: 22px;
-        margin: -11px 0 0 -11px;
-        border-radius: 50%;
-        border: 2.5px solid rgba(27, 26, 60, 0.18);
-        border-top-color: #1b1a3c;
-        animation: wl-spin 0.8s linear infinite;
-      }
       @keyframes wl-spin { to { transform: rotate(360deg); } }
       /* Wherever the map shows, whose map it is: small and dim, but still readable (OSM's licence). */
       .wl-fine { margin: 12px 0 0; font-size: 10px; line-height: 1.3; text-align: center; color: rgba(220, 216, 255, 0.45); }
       .wl-fine a { text-decoration: none; white-space: nowrap; }
       .wl-fine a:hover { text-decoration: underline; }
-      .wl-fine__credit { display: none; }
-      .wl-has-map .wl-fine__credit { display: inline; }
+      .wl-fine__credit { visibility: hidden; }
+      .wl-has-map .wl-fine__credit { visibility: inherit; }
       @media (max-height: 660px) {
         .wl-hero { font-size: 84px; }
         .wl-hero i { font-size: 36px; }
       }
-      /* A phone on its side: the essentials, with Start in view and no scrolling. */
+      /* A phone on its side: the essentials, with the switch or Share in view and no scrolling. */
       @media (max-height: 500px) {
         .wl-splash { padding-top: calc(var(--top) + 12px); padding-bottom: calc(var(--bottom) + 12px); }
         .wl-card::before { bottom: calc(-1 * (var(--bottom) + 12px)); }
@@ -353,7 +305,7 @@
         .wl-label { margin-top: 10px; }
         .wl-names, .wl-names[data-long] { font-size: 24px; }
         .wl-far, .wl-far-label { display: none; }
-        .wl-go, #wl-share { margin-top: 16px; height: 52px; }
+        #wl-share { margin-top: 16px; height: 52px; }
         .wl-fine { margin-top: 10px; }
       }
 
@@ -585,50 +537,6 @@
     <div id="map" class="wl-map"></div>
 
     <main id="splash" class="wl-splash">
-      <div class="wl-scene" id="wl-scene" aria-hidden="true">
-        <canvas class="wl-scene__warm"></canvas>
-        <canvas class="wl-scene__fog"></canvas>
-        <div class="wl-spk" data-invite>
-          <div class="wl-spk__beam"></div>
-          <svg viewBox="-60 -60 120 120">
-            <g class="wl-spk__bob">
-              <ellipse cx="0" cy="21" rx="9" ry="1.6" fill="#05050f" opacity="0.55" />
-              <g class="wl-spk__pop">
-                <g class="wl-spk__turn">
-                  <g transform="translate(-32 -42)" data-w="ghost">
-                    <path fill="#e6e2ff" stroke="#e6e2ff" stroke-width="2.6" stroke-linejoin="round" d="M20 34A12 12 0 0 1 44 34L44 45Q44 51 39 55Q36 51 33 51Q31 55 28 57Q26 51 24 51Q21 54 18 58Q20 51 20 45Z">
-                      <animate class="wl-spk__sway" attributeName="d" dur="1.6s" repeatCount="indefinite" values="M20 34A12 12 0 0 1 44 34L44 45Q44 51 39 55Q36 51 33 51Q31 55 28 57Q26 51 24 51Q21 54 18 58Q20 51 20 45Z;M20 34A12 12 0 0 1 44 34L44 45Q44 51 39.34 55Q36 51 33 51Q31 55 28.68 57Q26 51 24 51Q21 54 19.13 58Q20 51 20 45Z;M20 34A12 12 0 0 1 44 34L44 45Q44 51 39.48 55Q36 51 33 51Q31 55 28.96 57Q26 51 24 51Q21 54 19.6 58Q20 51 20 45Z;M20 34A12 12 0 0 1 44 34L44 45Q44 51 39.34 55Q36 51 33 51Q31 55 28.68 57Q26 51 24 51Q21 54 19.13 58Q20 51 20 45Z;M20 34A12 12 0 0 1 44 34L44 45Q44 51 39 55Q36 51 33 51Q31 55 28 57Q26 51 24 51Q21 54 18 58Q20 51 20 45Z;M20 34A12 12 0 0 1 44 34L44 45Q44 51 38.66 55Q36 51 33 51Q31 55 27.32 57Q26 51 24 51Q21 54 16.87 58Q20 51 20 45Z;M20 34A12 12 0 0 1 44 34L44 45Q44 51 38.52 55Q36 51 33 51Q31 55 27.04 57Q26 51 24 51Q21 54 16.4 58Q20 51 20 45Z;M20 34A12 12 0 0 1 44 34L44 45Q44 51 38.66 55Q36 51 33 51Q31 55 27.32 57Q26 51 24 51Q21 54 16.87 58Q20 51 20 45Z;M20 34A12 12 0 0 1 44 34L44 45Q44 51 39 55Q36 51 33 51Q31 55 28 57Q26 51 24 51Q21 54 18 58Q20 51 20 45Z" />
-                    </path>
-                    <g class="wl-spk__eyes" fill="#24244c"><ellipse cx="34.7" cy="36" rx="1.55" ry="2.15" /><ellipse cx="40.1" cy="36" rx="1.55" ry="2.15" /></g>
-                    <path d="M36.3 40.3Q37.4 41.4 38.5 40.3" fill="none" stroke="#24244c" stroke-width="0.9" stroke-linecap="round" />
-                  </g>
-                  <!-- The moon moth and the little star, as WALKERS in src/ui/ghost.ts draws them walking. -->
-                  <g transform="translate(-32 -42)" data-w="moth" fill="#e6e2ff" stroke="#e6e2ff" stroke-linecap="round" stroke-linejoin="round">
-                    <g class="wl-spk__wing">
-                      <path d="M28 47C17 46 8 52 11 57C14 61 24 57 29 51Z" fill-opacity="0.4" stroke-width="1.6" />
-                      <path d="M28 39C22 17 4 15 5 29C6 40 18 44 28 44Z" fill-opacity="0.55" stroke-width="1.8" />
-                    </g>
-                    <path d="M38 31.5Q39 25.5 41.5 22M43.5 34.5Q47 30 50.5 28" fill="none" stroke-width="1.6" />
-                    <path d="M39.5 25.5Q38.5 18 44 15Q46.5 21.5 41 24ZM48 29.5Q51 22.5 57 23Q55.5 29.5 49.5 30Z" stroke="none" />
-                    <ellipse cx="34" cy="44.5" rx="14" ry="15" stroke="none" />
-                    <!-- His face 1.3× the ghost's, about the middle of his eyes. -->
-                    <g class="wl-spk__eyes" fill="#24244c" stroke="none"><ellipse cx="35.38" cy="41.6" rx="2.02" ry="2.8" /><ellipse cx="42.4" cy="41.6" rx="2.02" ry="2.8" /></g>
-                    <path d="M37.46 47.19Q38.89 48.62 40.32 47.19" fill="none" stroke="#24244c" stroke-width="1.17" />
-                  </g>
-                  <g transform="translate(-32 -42)" data-w="star">
-                    <linearGradient id="wl-star-tail" gradientUnits="userSpaceOnUse" x1="24" y1="0" x2="-2" y2="0"><stop offset="0" stop-color="#efeaff" stop-opacity="0.69" /><stop offset="1" stop-color="#efeaff" stop-opacity="0" /></linearGradient>
-                    <path class="wl-spk__tail" fill="url(#wl-star-tail)" d="M24 36C14 35 4 38 -2 42.5C4 46 14 49 24 48Z" />
-                    <path fill="#e6e2ff" stroke="#e6e2ff" stroke-width="5" stroke-linejoin="round" d="M35.27 23.64Q38.78 36.27 51.64 38.83Q40.71 46.08 42.25 59.1Q31.98 50.94 20.07 56.42Q24.66 44.14 15.76 34.51Q28.86 35.07 35.27 23.64Z" />
-                    <!-- His face 1.35× the ghost's, about the middle of his eyes. -->
-                    <g class="wl-spk__eyes" fill="#24244c"><ellipse cx="32.26" cy="42" rx="2.09" ry="2.9" /><ellipse cx="39.55" cy="42" rx="2.09" ry="2.9" /></g>
-                    <path d="M34.42 47.8Q35.91 49.29 37.39 47.8" fill="none" stroke="#24244c" stroke-width="1.22" stroke-linecap="round" />
-                  </g>
-                </g>
-              </g>
-            </g>
-          </svg>
-        </div>
-      </div>
       <div class="wl-card">
         <section class="wl-sum" aria-live="polite">
           <p class="wl-badge" id="wl-sum-badge" hidden></p>
@@ -647,8 +555,12 @@
         </section>
 
         <p class="wl-msg" id="wl-msg" role="alert" hidden></p>
-        <p class="wl-tap" aria-hidden="true">Tap anywhere to start</p>
-        <button class="wl-go" id="wl-go" type="button">Light up the city</button>
+        <button class="wl-switch" id="wl-go" type="button" aria-label="Turn the flashlight on and start the walk">
+          <span class="wl-switch__was"></span>
+          <span class="wl-switch__ray"></span>
+          <span class="wl-switch__text"><b>Slide to light up</b></span>
+          <span class="wl-switch__knob"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M3.5 12h11.2l4-3.6h2.6v13.2h-2.6l-4-3.6H3.5z" /><path d="M8 15h2.6M25 10.2l1.8-1.2M25.4 15h2M25 19.8l1.8 1.2" /></svg></span>
+        </button>
         <div class="wl-acts">
           <button class="wl-go" id="wl-share" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M8 11.5H6.5A1.5 1.5 0 0 0 5 13v6.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V13a1.5 1.5 0 0 0-1.5-1.5H16" /></svg>
@@ -713,197 +625,79 @@
     <div class="wl-say" id="wl-say" role="status" aria-live="polite" hidden></div>
 
     <script>
-      // A tap on Start before the app has loaded still starts at once: the app starts the walk as
-      // soon as it is up. The iPhone app asks for location through its native GPS then.
+      // The flashlight switch (ADR 0040): slid past 60%, tapped or pressed, it starts the walk. It
+      // works before the app has loaded: the app then starts the walk as soon as it is up.
       (function () {
         var B = window.__wl, go = document.getElementById('wl-go');
-        var splash = document.getElementById('splash'), card = splash.querySelector('.wl-card');
-        // Before a walk, a tap anywhere is Start (ADR 0023); a drag only moves Mr. Sparkles. The
-        // tap is still in hand when it clicks Start, so the compass may still ask below.
-        var sx = 0, sy = 0, st = 0;
-        splash.addEventListener('pointerdown', function (e) {
-          sx = e.clientX;
-          sy = e.clientY;
-          st = e.timeStamp;
+        var calm = matchMedia('(prefers-reduced-motion: reduce)');
+        // How far it is slid, where it eases to, the drag that holds it, and whether that drag moved.
+        var at = 0, to = 0, held = null, moved = false, last = 0, easing = false;
+        // The app opens his beam on the map as far as B.slide says (src/app/app.ts).
+        function set(v) {
+          at = B.slide = Math.max(0, Math.min(1, v));
+          go.style.setProperty('--s', at);
+          go.toggleAttribute('data-on', at > 0 || !!held);
+        }
+        function ease(t) {
+          easing = !held && at !== to;
+          if (!easing) return;
+          var k = calm.matches ? 1 : 1 - Math.exp(-Math.min(100, Math.max(0, t - last)) / 70);
+          last = t;
+          set(Math.abs(to - at) < 0.004 ? to : at + (to - at) * k);
+          requestAnimationFrame(ease);
+        }
+        B.slideTo = function (v) {
+          to = v;
+          if (easing) return;
+          easing = true;
+          last = performance.now();
+          requestAnimationFrame(ease);
+        };
+        go.addEventListener('pointerdown', function (e) {
+          moved = false;
+          if (!e.isPrimary || go.hasAttribute('aria-busy')) return;
+          try {
+            go.setPointerCapture(e.pointerId);
+          } catch (err) {}
+          held = { x: e.clientX, at: at };
+          set(at);
         });
-        splash.addEventListener('click', function (e) {
-          if (card.classList.contains('wl-summary') || e.target.closest('button, a, input')) return;
-          if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 12 || e.timeStamp - st > 600) return;
-          go.click();
+        go.addEventListener('pointermove', function (e) {
+          if (!held || !e.isPrimary) return;
+          var d = e.clientX - held.x;
+          if (Math.abs(d) > 8) moved = true;
+          if (moved) set(held.at + d / (go.clientWidth - 70));
         });
-        go.addEventListener('click', function () {
+        function drop(e) {
+          if (!held || !e.isPrimary) return;
+          held = null;
+          // Without a move it is a tap, and its click comes next.
+          if (moved && at > 0.6 && e.type === 'pointerup') go.click();
+          else B.slideTo(0);
+        }
+        go.addEventListener('pointerup', drop);
+        go.addEventListener('pointercancel', drop);
+        go.addEventListener('click', function (e) {
+          // A mouse clicks at the end of a drag too, which has decided already.
+          if (e.detail && moved) {
+            e.stopImmediatePropagation();
+            return;
+          }
+          B.slideTo(1);
           // Turn the phone to look around: on iPhone the compass needs permission, which a page
-          // may only ask for in a tap, so it asks on every Start tap until it has it (the iPhone
+          // may only ask for in a tap, so it asks on every start until it has it (the iPhone
           // app grants it without asking). The demo reads nothing live from the phone and never
-          // asks (ADR 0027). Its answer: B.orient.
+          // asks (ADR 0027).
           var DOE = window.DeviceOrientationEvent;
-          if (!B.sim && B.orient !== 'granted' && DOE && typeof DOE.requestPermission === 'function') {
+          if (!B.sim && DOE && typeof DOE.requestPermission === 'function') {
             try {
-              DOE.requestPermission().then(
-                function (s) {
-                  B.orient = s === 'granted' ? 'granted' : 'denied';
-                },
-                function () {
-                  B.orient = 'denied';
-                }
-              );
-            } catch (e) {
-              B.orient = 'denied';
-            }
+              DOE.requestPermission().catch(function () {});
+            } catch (err) {}
           }
           if (B.app || B.tapped) return;
           B.tapped = Date.now();
           go.setAttribute('aria-busy', 'true');
         });
-      })();
-    </script>
-    <script>
-      // First open, no map behind yet, and in the demo before every walk: Mr. Sparkles in the fog
-      // (ADR 0012, ADR 0025). He wanders until you drag him; his light thins the fog ahead, and where
-      // he has been stays lit until the page reloads. It lights a picture of the demo city, never the
-      // map: nothing here is a walk or is stored.
-      (function () {
-        var h = document.documentElement, splash = document.getElementById('splash');
-        var scene = document.getElementById('wl-scene'), card = splash.querySelector('.wl-card');
-        var me = scene.querySelector('.wl-spk');
-        var fog = scene.querySelector('.wl-scene__fog'), warm = scene.querySelector('.wl-scene__warm');
-        var fx = fog.getContext('2d'), wx = warm.getContext('2d');
-        if (!fx || !wx) return;
-        var still = matchMedia('(prefers-reduced-motion: reduce)');
-        // His hem sways by SMIL, which CSS cannot stop: held still with reduced motion.
-        if (still.matches) me.querySelector('svg').pauseAnimations();
-        // Canvas pixels per CSS pixel: half is plenty. R and HALF: his beam's reach and half-angle,
-        // as .wl-spk__beam draws it from the settings.
-        var Q = 0.5, FOG = '#0c0c1d', R = 0, HALF = 0;
-        // Reads the beam from the settings; false when it changed since the last frame.
-        function beam() {
-          var r = parseFloat(h.style.getPropertyValue('--wl-reach')) || 110;
-          var a = ((parseFloat(h.style.getPropertyValue('--wl-half')) || 27) * Math.PI) / 180;
-          var same = r === R && a === HALF;
-          R = r;
-          HALF = a;
-          return same;
-        }
-        var W = 0, H = 0, cx = 0, cy = 0, ax = 0, ay = 0, low = 0;
-        var x = 0, y = 0, tx = 0, ty = 0, dx = 0, dy = -1, held = -1e9, last = 0, on = false, drawn = false;
-        function visible() {
-          return !h.classList.contains('wl-walking') && !card.classList.contains('wl-summary');
-        }
-        // He keeps to the night above the card, wandering around its middle.
-        function size() {
-          W = innerWidth;
-          H = innerHeight;
-          var top = parseFloat(getComputedStyle(splash).paddingTop) || 24;
-          low = card.getBoundingClientRect().top - 40;
-          cx = W / 2;
-          cy = (top + low) / 2;
-          ax = Math.min(95, W * 0.27);
-          ay = Math.min(130, (low - top) * 0.3);
-          fog.width = warm.width = Math.round(W * Q);
-          fog.height = warm.height = Math.round(H * Q);
-          fx.setTransform(Q, 0, 0, Q, 0, 0);
-          wx.setTransform(Q, 0, 0, Q, 0, 0);
-          wx.lineCap = 'round';
-          scene.style.setProperty('--cx', cx + 'px');
-          scene.style.setProperty('--cy', cy + 'px');
-          drawn = false;
-        }
-        // His trail: a moonlit band where he went, as a walked street lights on the map.
-        function trail(px, py, w, a) {
-          wx.strokeStyle = 'rgba(214,208,255,' + a + ')';
-          wx.lineWidth = w;
-          wx.beginPath();
-          wx.moveTo(px, py);
-          wx.lineTo(x, y);
-          wx.stroke();
-        }
-        function aim(e) {
-          tx = e.clientX;
-          ty = Math.min(e.clientY, low);
-          held = performance.now();
-        }
-        function step(t) {
-          var idle = t - held > 1800;
-          me.toggleAttribute('data-invite', idle);
-          if (idle && !still.matches) {
-            tx = cx + ax * Math.sin(t * 0.00042);
-            ty = cy + ay * Math.sin(t * 0.00029 + 1);
-          }
-          // Eases after the target at the same pace at any frame rate.
-          var k = 1 - Math.pow(0.91, Math.min(4, (t - last) / 16.7));
-          last = t;
-          var px = x, py = y;
-          x += (tx - x) * k;
-          y += (ty - y) * k;
-          var vx = x - px, vy = y - py, v = Math.sqrt(vx * vx + vy * vy);
-          if (beam() && drawn && v < 0.01) return;
-          drawn = true;
-          if (v > 0.15) {
-            dx += (vx / v - dx) * 0.12;
-            dy += (vy / v - dy) * 0.12;
-          }
-          me.style.left = x + 'px';
-          me.style.top = y + 'px';
-          me.style.setProperty('--a', (Math.atan2(dx, -dy) * 180) / Math.PI + 'deg');
-          if (Math.abs(dx) > 0.25) me.style.setProperty('--f', dx > 0 ? 1 : -1);
-          // Where he has been stays lit: the moonlit trail, which the fog never covers again. His
-          // beam clears the fog ahead of him, and it closes when he moves on. Nothing lights around him.
-          trail(px, py, 46, 0.05);
-          trail(px, py, 20, 0.3);
-          fx.globalCompositeOperation = 'copy';
-          fx.fillStyle = FOG;
-          fx.fillRect(0, 0, W, H);
-          fx.globalCompositeOperation = 'destination-out';
-          fx.drawImage(warm, 0, 0, W, H);
-          var h0 = Math.atan2(dy, dx), g = fx.createRadialGradient(x, y, 0, x, y, R);
-          g.addColorStop(0.02, 'rgba(0,0,0,0.2)');
-          g.addColorStop(0.15, 'rgba(0,0,0,0.92)');
-          g.addColorStop(0.7, 'rgba(0,0,0,0.92)');
-          g.addColorStop(1, 'rgba(0,0,0,0)');
-          fx.fillStyle = g;
-          fx.beginPath();
-          fx.moveTo(x, y);
-          fx.arc(x, y, R, h0 - HALF, h0 + HALF);
-          fx.fill();
-        }
-        function frame(t) {
-          if (!visible()) {
-            on = false;
-            return;
-          }
-          requestAnimationFrame(frame);
-          step(t);
-        }
-        // Runs while the scene shows: on every open, and again when the start screen comes back without a summary.
-        function wake() {
-          if (on || !visible()) return;
-          on = true;
-          if (!W) {
-            size();
-            x = tx = cx;
-            y = ty = cy;
-          }
-          last = performance.now();
-          step(last);
-          scene.setAttribute('data-live', '');
-          requestAnimationFrame(frame);
-        }
-        scene.addEventListener('pointerdown', function (e) {
-          try {
-            scene.setPointerCapture(e.pointerId);
-          } catch (err) {}
-          aim(e);
-        });
-        scene.addEventListener('pointermove', function (e) {
-          if (e.pointerType === 'mouse' || e.buttons) aim(e);
-        });
-        addEventListener('resize', function () {
-          if (W) size();
-        });
-        var watch = new MutationObserver(wake);
-        watch.observe(h, { attributes: true, attributeFilter: ['class'] });
-        watch.observe(card, { attributes: true, attributeFilter: ['class'] });
-        wake();
       })();
     </script>
     <script type="module" src="/src/main.ts"></script>

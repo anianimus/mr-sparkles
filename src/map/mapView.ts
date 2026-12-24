@@ -12,7 +12,7 @@ import {
 } from './style';
 
 setWorkerUrl(workerUrl);
-// Start MapLibre's workers while the start screen is up, not when you tap Start.
+// Start MapLibre's workers at once: the app opens on the map (ADR 0040).
 prewarm();
 
 const TILE_RE = /^wlt:\/\/(\d+)\/(\d+)\/(\d+)$/;

@@ -17,7 +17,7 @@ const C = { x: WS * 0.57, y: WS * 0.33 };
 function inputs(o: Partial<MaskInputs> = {}): MaskInputs {
   return {
     version: 3, t: 10, animUntil: 0, mvp: mvp(C.x, C.y), ws: WS, w: W / 2, h: H / 2,
-    light: { x: C.x, y: C.y, heading: 90, cone: 1 }, probeX: C.x, probeY: C.y, ...o,
+    light: { x: C.x, y: C.y, heading: 90, cone: 1, open: 1 }, probeX: C.x, probeY: C.y, ...o,
   };
 }
 
@@ -77,13 +77,13 @@ describe('MaskMemo', () => {
 
   it('lets you move by less than a quarter of a mask pixel', () => {
     const near = STILL_PX * PX * 0.8, far = STILL_PX * PX * 1.2;
-    const at = (dx: number) => inputs({ light: { x: C.x + dx, y: C.y, heading: 90, cone: 1 } });
+    const at = (dx: number) => inputs({ light: { x: C.x + dx, y: C.y, heading: 90, cone: 1, open: 1 } });
     expect(drawnWith().same(at(near))).toBe(true);
     expect(drawnWith().same(at(far))).toBe(false);
   });
 
   it('lets the beam turn by a sliver, and ignores the heading once the beam is out', () => {
-    const look = (heading: number | null, cone = 1) => inputs({ light: { x: C.x, y: C.y, heading, cone } });
+    const look = (heading: number | null, cone = 1, open = 1) => inputs({ light: { x: C.x, y: C.y, heading, cone, open } });
     expect(drawnWith().same(look(90 + STILL_DEG * 0.9))).toBe(true);
     expect(drawnWith().same(look(90 - STILL_DEG * 1.5))).toBe(false);
     // Across north.
@@ -91,6 +91,9 @@ describe('MaskMemo', () => {
     expect(drawnWith(look(359)).same(look(1))).toBe(false);
     // The beam fading in or out.
     expect(drawnWith().same(look(90, 0.98))).toBe(false);
+    // The beam opening as the switch slides (ADR 0040).
+    expect(drawnWith(look(90, 1, 0.4)).same(look(90, 1, 0.41))).toBe(false);
+    expect(drawnWith(look(90, 1, 0.4)).same(look(90, 1, 0.4))).toBe(true);
     // No beam: where it would point does not matter.
     expect(drawnWith(look(90, 0)).same(look(250, 0))).toBe(true);
     expect(drawnWith(look(null, 1)).same(look(null, 0.5))).toBe(true);

@@ -22,6 +22,8 @@ export interface Lantern {
   heading: number | null;
   /** Visibility of the cone of sight, 0..1. */
   cone: number;
+  /** How far the beam is open, 0..1: the start screen's switch opens it (ADR 0040). */
+  open: number;
 }
 
 interface PieceRec {
@@ -74,7 +76,7 @@ export class FogLayer implements CustomLayerInterface {
   private still: MaskInputs = {
     version: 0, t: 0, animUntil: 0, mvp: [], ws: 0, w: 0, h: 0, light: null, probeX: 0, probeY: 0,
   };
-  private stillLight: MaskLight = { x: 0, y: 0, heading: null, cone: 0 };
+  private stillLight: MaskLight = { x: 0, y: 0, heading: null, cone: 0, open: 1 };
   private broken = false;
   /** Walls around you, for the shadows of your light. */
   readonly shadows = new ShadowCaster();
@@ -461,8 +463,8 @@ export class FogLayer implements CustomLayerInterface {
       gl.uniform1f(p.lamp.u.u_extent, Math.max(fog.lanternM, fog.coneM) * f.o.m2u * 1.05);
       gl.uniform1f(p.lamp.u.u_m2u, f.o.m2u);
       gl.uniform1f(p.lamp.u.u_coneLen, fog.coneM);
-      gl.uniform1f(p.lamp.u.u_coneCos, Math.cos((fog.coneHalfDeg * Math.PI) / 180));
-      gl.uniform1f(p.lamp.u.u_coneInnerCos, Math.cos((fog.coneInnerDeg * Math.PI) / 180));
+      gl.uniform1f(p.lamp.u.u_coneCos, Math.cos((fog.coneHalfDeg * l.open * Math.PI) / 180));
+      gl.uniform1f(p.lamp.u.u_coneInnerCos, Math.cos((fog.coneInnerDeg * l.open * Math.PI) / 180));
       gl.uniform2f(p.lamp.u.u_dir, Math.sin(h), -Math.cos(h));
       gl.uniform1f(p.lamp.u.u_cone, l.heading === null ? 0 : l.cone);
       gl.uniform1f(p.lamp.u.u_on, 1);
@@ -520,6 +522,7 @@ export class FogLayer implements CustomLayerInterface {
       sl.y = mercYOf(l.lat) * ws;
       sl.heading = l.heading;
       sl.cone = l.cone;
+      sl.open = l.open;
       s.light = sl;
     } else {
       s.light = null;

@@ -135,6 +135,24 @@ describe('Motion', () => {
     expect(f.moving).toBe(false);
   });
 
+  it('keeps a beam that was on before the first fix, and turns it to the way you walk', () => {
+    const m = new Motion();
+    m.push({ ...toLL(0, 0), acc: 8, t: 1_000_000 }, 1000);
+    m.face(300, 1000);
+    expect(m.frame(1016)).toMatchObject({ heading: 300, cone: 1 });
+    // Walking north: from 300° it eases on to 0°, and never goes out.
+    m.push({ ...toLL(0, 1.4), acc: 8, t: 1_001_000, speed: 1.4, heading: 0 }, 2000);
+    const first = m.frame(2016)!;
+    expect(first.heading).toBeGreaterThan(300);
+    expect(first.heading).toBeLessThan(320);
+    let last = first;
+    for (let t = 2032; t < 4500; t += 16) {
+      last = m.frame(t)!;
+      expect(last.cone).toBe(1);
+    }
+    expect(Math.abs(((last.heading! + 180) % 360) - 180)).toBeLessThan(2);
+  });
+
   it('turns the short way round', () => {
     const m = new Motion();
     let now = 0;

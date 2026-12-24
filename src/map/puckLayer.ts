@@ -11,6 +11,8 @@ export interface PuckState {
   heading: number | null;
   /** Walking, he floats ahead leaning forward; standing still, he looks around, then dozes off. */
   walking: boolean;
+  /** Before a walk he waits for it and does not doze off (ADR 0040). */
+  awake?: boolean;
 }
 
 /** His 64-unit box on the map is BOX CSS px; he and his light fit in LEFT..RIGHT × TOP..BOTTOM around his foot. */
@@ -133,9 +135,9 @@ export class PuckLayer implements CustomLayerInterface {
     this.rideAt = on ? performance.now() : -Infinity;
   }
 
-  /** He has something to say: he grows, close up, or back. */
-  closeUp(on: boolean): void {
-    this.scaleTo = on ? CLOSE : 1;
+  /** He has something to say, or waits for a walk: he grows, close up, or back. */
+  closeUp(on: boolean, scale = CLOSE): void {
+    this.scaleTo = on ? scale : 1;
   }
 
   /** The screen point (CSS px) just over his head, where his bubble points; null off the map. */
@@ -174,7 +176,7 @@ export class PuckLayer implements CustomLayerInterface {
     if (Number.isFinite(this.rideAt)) return ['ride', this.rideAt];
     if (now - this.walkedAt < WALKED_MS) return ['walk', this.walkedAt];
     const since = Math.max(this.walkedAt + WALKED_MS, this.shownAt, this.tapAt + TAP_S * 1000);
-    return now - since > SLEEP_S * 1000 ? ['sleep', since + SLEEP_S * 1000] : ['still', since];
+    return now - since > SLEEP_S * 1000 && !this.state?.awake ? ['sleep', since + SLEEP_S * 1000] : ['still', since];
   }
 
   /** Draws him on his canvas at `ratio` device px per CSS px. */

@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/start.jpg" width="250" alt="The start screen: the walker in the fog over the West Village, with a lit trail behind and a beam ahead, and the hint Tap anywhere to start.">
+  <img src="docs/images/start.jpg" width="250" alt="Before a walk: the walker on the map of the West Village among lit streets, his beam half open, over the flashlight switch that starts the walk.">
   <img src="docs/images/walk.jpg" width="250" alt="Mid-walk: the walker on Hudson Street. Jane, Greenwich and Bank Streets around one block are lit, and the streets below and to the right are still dark.">
   <img src="docs/images/stats.jpg" width="250" alt="A tap on the map shows the walk so far: 22:16, 2.09 km and 2,793 steps, with an End button. Bank Street is lit; West 11th Street ahead is still dark.">
 </p>
@@ -38,8 +38,8 @@ You walk, and he walks with you.
 The street you walk lights up with its name and its houses, and stays lit.
 Over time the map shows the city you have explored, and the dark areas show where you have not been yet.
 
-Before each walk, the start screen shows him in the fog with the hint "Tap anywhere to start".
-Drag him to move him, or tap anywhere to start the walk.
+The app opens on your map, with every street you have lit and the walker where you are.
+Under him is a flashlight switch, "Slide to light up": his beam opens as you slide it, and at the end the walk starts.
 During the walk you see the map, him and the beam of his flashlight.
 
 ## Who walks
@@ -98,7 +98,7 @@ The demo does not read your location or your compass.
 
 # Use
 
-1. Tap anywhere on the start screen, and allow location.
+1. Allow location, and slide the flashlight switch.
 2. Walk: each street lights as you walk along it.
 3. Turn the phone to point the flashlight.
 4. Tap the map for your time, distance and steps, and to end the walk.

@@ -43,7 +43,7 @@ export interface Compass {
   read(now: number): CompassReading | null;
   /**
    * iOS 13+ asks before a page gets orientation events; call this inside a tap. Elsewhere
-   * 'not-needed'. The Start tap already asks in index.html (`window.__wl.orient`).
+   * 'not-needed'. The start switch already asks in index.html.
    */
   requestPermission(): Promise<'granted' | 'denied' | 'not-needed'>;
 }

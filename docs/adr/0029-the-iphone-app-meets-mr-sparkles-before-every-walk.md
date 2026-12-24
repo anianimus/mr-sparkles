@@ -1,6 +1,6 @@
 # 0029 - The iPhone app meets Mr Sparkles before every walk
 
-Status: accepted
+Status: superseded by 0040
 
 ## Context
 
