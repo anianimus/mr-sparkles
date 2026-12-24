@@ -89,6 +89,14 @@ export class HeadingFusion {
     this.last = NaN;
   }
 
+  /** The beam is on already and points this way: whatever comes next eases on from there. */
+  face(heading: number): void {
+    this.reset();
+    this.out.heading = heading;
+    this.out.cone = 1;
+    this.source = this.out.source = 'gps';
+  }
+
   /** The beam at frame time `now` (ms, the clock of the compass readings). Returns the same object every call. */
   update(now: number, gps: GpsHeading, compass: CompassReading | null): FusedHeading {
     const dt = Number.isNaN(this.last) ? 0 : clamp((now - this.last) / 1000, 0, 0.1);

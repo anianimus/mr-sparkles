@@ -2,8 +2,7 @@
  * Mr. Sparkles as a ghost light (ADR 0018): a dome of moonlight whose hem ends in three soft flames,
  * seen from the side, facing right, in a 64 × 64 box with his foot at (32, 63). His body and his
  * light say how he feels (he leans, stretches, glows, sinks, wobbles), and his eyes, small mouth and
- * blush say the rest. The walker layer draws him on a canvas (puckLayer.ts); the start screen in
- * index.html repeats his walking pose as static markup.
+ * blush say the rest. The walker layer draws him on a canvas (puckLayer.ts).
  *
  * The walker may pick another character for him (ADR 0022, ADR 0033): a moon moth or a little star.
  * They share his moments and faces, each with his own body, face position and size, light and

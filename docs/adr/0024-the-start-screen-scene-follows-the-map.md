@@ -1,6 +1,6 @@
 # 0024 - The start screen's scene follows the map
 
-Status: accepted
+Status: superseded by 0040
 
 ## Context
 

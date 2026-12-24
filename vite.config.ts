@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
+import { SIM_ROUTE } from './src/platform/simRoute';
 
 /**
  * The boot script in index.html runs before any JavaScript file has loaded, so what it needs is
@@ -14,6 +15,7 @@ function bootValuesInHtml(): Plugin {
   const src = readFileSync(new URL('./src/data/tileUrl.ts', import.meta.url), 'utf8');
   const tiles = /export const DEFAULT_TILES = '([^']+)'/.exec(src)?.[1];
   if (!tiles) throw new Error('DEFAULT_TILES not found in src/data/tileUrl.ts');
+  const demo = JSON.stringify({ lon: SIM_ROUTE[0], lat: SIM_ROUTE[1] });
   let base = '/';
   return {
     name: 'boot-values',
@@ -26,7 +28,7 @@ function bootValuesInHtml(): Plugin {
       handler(html, ctx) {
         const worker = Object.keys(ctx.bundle ?? {}).find((f) => /maplibre-gl-worker[^/]*\.m?js$/.test(f));
         if (ctx.bundle && !worker) throw new Error('MapLibre worker not found in the bundle');
-        return html.replace('%WL_TILES%', tiles).replace('%WL_WORKER%', worker ? base + worker : '');
+        return html.replace('%WL_TILES%', tiles).replace('%WL_DEMO%', demo).replace('%WL_WORKER%', worker ? base + worker : '');
       },
     },
   };

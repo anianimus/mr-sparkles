@@ -3,8 +3,8 @@ import { drawWalker, type GhostInk, poseAt, WALKERS, type Walker } from './ghost
 
 /**
  * The walker's settings (ADR 0022): who walks, and how far and how wide the flashlight reaches.
- * They change only what is seen, never what lights a street. They stay on the phone as one boot
- * value, which the boot script in index.html reads for the start screen's character.
+ * They change only what is seen, never what lights a street. They stay on the phone, in
+ * `localStorage`.
  */
 export interface Settings {
   walker: Walker;
@@ -155,12 +155,6 @@ export class SettingsSheet {
     const card = s.walker !== this.s.walker;
     this.s = s;
     saveSettings(s);
-    // The start screen shows the walker that class names, and his beam as long and as wide as
-    // these variables say, as the boot script in index.html sets them.
-    const html = document.documentElement;
-    for (const w of Object.keys(WALKERS)) html.classList.toggle(`wl-w-${w}`, w === s.walker);
-    html.style.setProperty('--wl-reach', `${s.reachM}px`);
-    html.style.setProperty('--wl-half', `${s.halfDeg}deg`);
     this.onChange(s);
     if (card) this.cards();
     this.draw();
@@ -201,7 +195,7 @@ export class SettingsSheet {
         c.height = H * k;
         const g = c.getContext('2d');
         if (g) {
-          // His 64-unit box from y 6, as on the start screen.
+          // His 64-unit box from y 6.
           g.setTransform((k * W) / 64, 0, 0, (k * W) / 64, 0, (-6 * k * W) / 64);
           drawWalker(g, w, poseAt('walk', 0, 0, true, w), 0, this.ink);
         }

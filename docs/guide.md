@@ -3,7 +3,7 @@
 ## The demo in a browser
 
 Only the iPhone app records real walks (ADR 0013).
-In any browser, Mr. Sparkles is a demo: Start walks a scripted loop through the West Village in New York and reads nothing live from the phone: it never asks for your location or motion access, and its beam follows the demo walk, not the compass (ADR 0027).
+In any browser, Mr. Sparkles is a demo: the switch starts a walk on a scripted loop through the West Village in New York and reads nothing live from the phone: it never asks for your location or motion access, and its beam follows the demo walk, not the compass (ADR 0027).
 After the loop the demo walk never stops: at the end of each block it takes the next one, an unlit one when there is one (ADR 0021).
 It only walks until you pick one of Mr. Sparkles' moments, so you meet his close-ups (ADR 0032, ADR 0034).
 Once a street is lit, a walk skips the loop and wanders from its start, so each walk takes another way (ADR 0025).
@@ -107,8 +107,8 @@ The app asks only for *While Using* permission: a walk you started counts as usi
 - **Fast on a phone network.**
   `index.html` carries the start screen and its CSS inline, so it paints in the first round trip, before any script.
   A tiny boot script picks the real walk in the iPhone app or the demo in a browser, and starts downloading the map tiles around where you were last and MapLibre's worker right away, alongside the app.
-  A tap on Start before the app has loaded starts the walk as soon as it is up.
-  The app (~340 KB gzipped, most of it MapLibre) loads behind the start screen; the iPhone app carries it inside.
+  The flashlight switch works before the app has loaded: slid then, it starts the walk as soon as the app is up (ADR 0040).
+  The app (~350 KB gzipped, most of it MapLibre) loads meanwhile and draws the map; the iPhone app carries it inside.
   The screens use Didot in italic for his name, the summary's number and street names, and Avenir Next for the rest, both on every Apple device.
   Elsewhere the type that ships with the app (OFL, `public/fonts/`) stands in: Nunito, preloaded (39 KB), and Instrument Serif; Instrument Serif and Instrument Sans also draw the map's labels.
   Accented letters such as ő load from small extra files only when a name needs them.
@@ -154,7 +154,10 @@ The app asks only for *While Using* permission: a walk you started counts as usi
   The moon button at the top of the start screen opens a sheet that picks who walks, the ghost light, a moon moth or a little star, and how far the flashlight reaches: 70 to 150 m long and 30° to 80° wide, by dragging the corner of a picture of the beam.
   During a walk, the button comes and goes with the card a tap on the map shows, and a change applies at once while the walk goes on (ADR 0028).
   It changes only what you see and remember, never what lights a street, and stays on the phone as `wl-settings` in `localStorage` (ADR 0022).
-  The beam in the start screen's fog scene follows it too, a pixel a metre, through `--wl-reach` and `--wl-half` on `<html>`.
+- **Before a walk.**
+  The app opens on the live map, with Mr. Sparkles where you are: at your last place first, then where `provider.current()` says.
+  As you slide the switch, his beam opens as far (`window.__wl.slide`), and he looks down one street after the other from there (`src/core/ways.ts`).
+  That light is a picture: until the walk has a position, nothing lights and nothing is remembered (ADR 0040).
 - **Line of sight.**
   The walls of the houses within your beam's reach plus 30 m (~140 m by default) are gathered around you, and gathered again only after you moved 25 m.
   On the GPU, every wall facing your light casts an instanced shadow wedge into the beam's channel of the mask, hard where two walls meet and soft at the corners you see round, so the light falls between houses and down side streets, not through them.

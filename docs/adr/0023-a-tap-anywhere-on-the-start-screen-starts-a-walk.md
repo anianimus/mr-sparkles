@@ -1,6 +1,6 @@
 # 0023 - A tap anywhere on the start screen starts a walk
 
-Status: accepted
+Status: superseded by 0040
 
 ## Context
 

@@ -21,6 +21,8 @@ export interface MaskLight {
   y: number;
   heading: number | null;
   cone: number;
+  /** How far the beam is open, 0..1. */
+  open: number;
 }
 
 /** What the masks would be drawn from this frame. */
@@ -54,6 +56,7 @@ export class MaskMemo {
   private y = 0;
   private heading = 0;
   private cone = 0;
+  private open = 0;
   private pending = false;
 
   /** Would drawing the masks now give what they already hold? */
@@ -75,7 +78,7 @@ export class MaskMemo {
     if (this.shift(m, this.x, this.y, m, l.x, l.y) > STILL_PX) return false;
     // With no heading there is no beam, whatever its strength.
     const cone = l.heading === null ? 0 : l.cone;
-    if (cone !== this.cone) return false;
+    if (cone !== this.cone || (cone > 0 && l.open !== this.open)) return false;
     return cone === 0 || turnDeg(l.heading!, this.heading) <= STILL_DEG;
   }
 
@@ -94,6 +97,7 @@ export class MaskMemo {
       this.y = l.y;
       this.heading = l.heading ?? 0;
       this.cone = l.heading === null ? 0 : l.cone;
+      this.open = l.open;
     }
     this.pending = pending;
   }

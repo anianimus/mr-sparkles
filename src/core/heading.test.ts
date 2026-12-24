@@ -216,6 +216,16 @@ describe('HeadingFusion: switching', () => {
     expect(out.source).toBe('compass');
   });
 
+  it('a beam that is on already stays on, and eases over to the compass', () => {
+    const f = new HeadingFusion();
+    f.face(80);
+    expect(f.update(0, gps(80), null)).toMatchObject({ heading: 80, cone: 1 });
+    const { frames } = run(f, FRAME, 500, (t) => ({ gps: gps(80), compass: compass(200, t) }));
+    expect(frames[0].heading).toBeCloseTo(80, 0);
+    expect(frames.every((x) => x.cone === 1)).toBe(true);
+    expect(frames.at(-1)!.heading).toBeCloseTo(200, 5);
+  });
+
   it('reset forgets the beam', () => {
     const f = new HeadingFusion();
     run(f, 1000, 600, (now) => ({ gps: gps(null), compass: compass(45, now) }));

@@ -83,6 +83,8 @@ export const CONFIG = {
 
   /** Zoom the camera settles on while walking. */
   walkZoom: 17,
+  /** Zoom before a walk: more of the streets around (ADR 0040). */
+  waitZoom: 16,
   /** After you pan the map away, the camera comes back to you this long after you let go (ms). */
   followResumeMs: 9000,
   /** Farther than this (m) from you, the camera flies back instead of sliding. */

@@ -127,7 +127,8 @@ export class FollowCamera {
       }
       this.acquiring = true;
     }
-    if (this.userZooming || this.flying || now < this.holdUntil) return false;
+    // An animation still running after its hold (frames were late) goes on to its end, padding and all.
+    if (this.userZooming || this.flying || now < this.holdUntil || map.isMoving()) return false;
 
     const c = map.getCenter();
     let lng = lon, la = lat;

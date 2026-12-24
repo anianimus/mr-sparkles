@@ -109,9 +109,19 @@ export class SightController {
     this.lastLiveLook = 0;
   }
 
+  /** The walk has a position, and the switch had the beam on already, pointing this way (ADR 0040). */
+  face(heading: number): void {
+    this.fusion.face(heading);
+  }
+
+  /** Where the light comes from before a walk (ADR 0040): walls stop it, and nothing is remembered. */
+  preview(lon: number, lat: number): { lon: number; lat: number } {
+    return this.lightFrom(lon, lat, this.wallsAround(lon, lat));
+  }
+
   /**
-   * A walk carried on at launch had no Start tap, and the phone lets the compass on only after a
-   * tap: the next tap on the map turns it on.
+   * The phone lets the compass on only after a tap: a walk carried on at launch had none, and a
+   * slide of the switch may not count as one. The next tap on the map turns it on.
    */
   askOnNextTap(): void {
     const c = this.compass;
@@ -143,15 +153,8 @@ export class SightController {
     const h = this.fusion.update(now, gps, reading);
 
     const occ = this.wallsAround(f.lon, f.lat);
-    let lon = f.lon, lat = f.lat;
-    if (occ) {
-      const m2u = 1 / Math.cos((f.lat * Math.PI) / 180);
-      const [x, y] = stepOutside(occ, wmX(f.lon), wmY(f.lat), m2u);
-      lon = lonOfWm(x);
-      lat = latOfWm(y);
-    }
     const light: LightFrame = {
-      lon, lat, heading: h.heading, cone: h.cone, looking: h.source === 'compass', settling: h.settling,
+      ...this.lightFrom(f.lon, f.lat, occ), heading: h.heading, cone: h.cone, looking: h.source === 'compass', settling: h.settling,
     };
 
     // Live looks need the walls around you; until they load, the next frame looks again.
@@ -224,6 +227,13 @@ export class SightController {
       this.newHouses.length > 0 || this.newPlaces.length > 0 || this.unsaved.size > 0 ||
       this.memory.grid.dirtyCount > 0
     );
+  }
+
+  /** The light comes from a spot, stepped out to the street if GPS put it inside a house. */
+  private lightFrom(lon: number, lat: number, occ: Occluders | null): { lon: number; lat: number } {
+    if (!occ) return { lon, lat };
+    const [x, y] = stepOutside(occ, wmX(lon), wmY(lat), 1 / Math.cos((lat * Math.PI) / 180));
+    return { lon: lonOfWm(x), lat: latOfWm(y) };
   }
 
   /** The walls within reach of a spot, once the street data under all of it has loaded. */

@@ -16,12 +16,11 @@ export interface WalkSummary {
 }
 
 /**
- * The one screen besides the map: one hint and no visible button, where a tap anywhere is Start,
- * over Mr. Sparkles in the fog before every walk (ADR 0023, ADR 0029). Its markup
- * and that scene live in index.html so they paint before any script loads; this drives the
- * screen once the app is up.
- * After a walk it shows, over the map, what the walk lit and your walks so far, with Share and
- * Done in place of Start (ADR 0030).
+ * What lies over the map when no walk is on. Before a walk that is only the flashlight switch,
+ * which starts one (ADR 0040); its markup and script live in index.html, so it paints and slides
+ * before any script loads, and this drives it once the app is up.
+ * After a walk it shows what the walk lit and your walks so far, with Share and Done in place of
+ * the switch (ADR 0030).
  */
 export class Splash {
   private go = byId<HTMLButtonElement>('wl-go');
@@ -30,7 +29,8 @@ export class Splash {
   private sum = document.querySelector('.wl-sum') as HTMLElement;
   private share = byId<HTMLButtonElement>('wl-share');
 
-  constructor() {
+  /** `slideTo` slides the switch: 0 is off, 1 is on. */
+  constructor(private slideTo: (v: number) => void) {
     byId('wl-done').addEventListener('click', () => this.intro());
   }
 
@@ -40,6 +40,11 @@ export class Splash {
 
   onShare(fn: () => void): void {
     this.share.addEventListener('click', fn);
+  }
+
+  /** Done with the summary: back to the map before a walk. */
+  onDone(fn: () => void): void {
+    byId('wl-done').addEventListener('click', fn);
   }
 
   get visible(): boolean {
@@ -53,20 +58,23 @@ export class Splash {
 
   hide(): void {
     html.classList.add('wl-walking');
+    this.slideTo(1);
     (document.activeElement as HTMLElement | null)?.blur?.();
   }
 
-  /** Nothing of the map shows: before every walk, Mr. Sparkles in the fog covers it (ADR 0029). */
-  get coversMap(): boolean {
+  /** Before a walk: the map shows, with Mr. Sparkles on it and the switch at its bottom. */
+  get waiting(): boolean {
     return this.visible && !this.card.classList.contains('wl-summary');
   }
 
-  /** The map is drawn behind the screen (there is somewhere to show). */
+  /** There is somewhere to show: the map, not a night. */
   overMap(on: boolean): void {
     html.classList.toggle('wl-has-map', on);
   }
 
+  /** Started, and waiting for your first position: the switch stays on. */
   busy(on: boolean): void {
+    this.slideTo(on ? 1 : 0);
     if (on) this.go.setAttribute('aria-busy', 'true');
     else this.go.removeAttribute('aria-busy');
   }
@@ -77,7 +85,7 @@ export class Splash {
     this.msg.innerHTML = markup ?? '';
   }
 
-  /** Back to the first screen. */
+  /** Back to the screen before a walk. */
   intro(): void {
     this.card.classList.remove('wl-summary');
   }

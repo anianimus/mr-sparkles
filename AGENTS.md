@@ -93,14 +93,14 @@ Every change keeps these invariants:
 
 ## Layout
 
-- `src/core/`: pure logic, each module with its test: GPS filter, motion, matching a walk to streets, mending earlier walks, blocks, progress, walk stats, walls and line of sight, seen memory, heading, standing still, riding and signal.
+- `src/core/`: pure logic, each module with its test: GPS filter, motion, matching a walk to streets, mending earlier walks, blocks, the ways he looks before a walk, progress, walk stats, walls and line of sight, seen memory, heading, standing still, riding and signal.
 - `src/geo/`: geometry, pieces, spatial index.
 - `src/data/`: tile decoder and parser, tile source, street graph. `tileUrl.ts` is the one place the tile URL lives.
 - `src/platform/`: the iPhone app's location, the demo walk, wake lock, storage, compass.
 - `src/map/`: style, GPU fog, shadows, seen memory, walker, follow camera, street names in their moon tints.
 - `src/ui/`: start screen, settings, walk stats and the share image, notices, Mr. Sparkles the ghost light (or the moth or star the walker picks) and how he feels.
 - `src/app/`: the controller.
-- `index.html`: the start screen with Mr. Sparkles in the fog, its CSS and its scripts, inline.
+- `index.html`: the start screen, the flashlight switch over the live map (ADR 0040), its CSS and its scripts, inline.
 - `landing-page/index.html` and `src/site/`: the website, its words and CSS inline, its walk drawn on a canvas from `city.json`; the iPhone app leaves it out.
 - `ios/`: the Xcode project and the native GPS plugin.
 - `scripts/make-icons.mjs` draws the app icons, the iPhone one too; `scripts/make-walk-city.mjs` makes the website's `city.json`; `scripts/testflight.sh` uploads to TestFlight.
@@ -108,7 +108,7 @@ Every change keeps these invariants:
 
 ## Commands
 
-- `npm run dev` serves the app at `localhost:5173`, where it is the demo: Start walks a scripted route without GPS and then never stops, with records apart from real walks.
+- `npm run dev` serves the app at `localhost:5173`, where it is the demo: the switch starts a walk on a scripted route without GPS and then never stops, with records apart from real walks.
   `?sim=fast` walks it at 10× speed, and `localhost:5173/landing-page/` is the website.
 - `npm test` runs the unit tests, `npm run typecheck` type-checks, `npm run build` does both and builds into `dist/`.
 - `npm run ios` builds, copies the web app into `ios/` and opens Xcode; `npm run ios:sync` only builds and copies, without the website.
