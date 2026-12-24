@@ -3,6 +3,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    # Docs are in neither the demo nor the website, and docs.yml checks them (ADR 0016).
+    paths-ignore: ['**.md', 'docs/**', '.agents/**', '.claude/**']
   workflow_dispatch:
 
 permissions:

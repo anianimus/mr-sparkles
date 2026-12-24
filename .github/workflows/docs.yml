@@ -1,0 +1,27 @@
+name: Docs
+
+# A change to the docs alone builds no app (ios.yml, pages.yml), so the two tests that read the docs
+# run here, on Linux: otherwise their failure would show up in the next change to the app (ADR 0016).
+on:
+  pull_request:
+    # The paths that ios.yml and pages.yml ignore.
+    paths: ['**.md', 'docs/**', '.agents/**', '.claude/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test -- src/size.test.ts src/words.test.ts
