@@ -2,8 +2,8 @@ name: Retry iPhone app
 
 # GitHub sometimes finds no macOS runner for an ios.yml job in 15 minutes and cancels it before any
 # step runs, so the run fails with nothing wrong in the code. This re-runs such a run, up to three
-# times, while its commit is still the head of its branch: an older commit uploaded again would reach
-# TestFlight as the newest build (ADR 0031).
+# times, while it is still the newest run of its branch: an older commit uploaded again would reach
+# TestFlight as the newest build (ADR 0031). A change to the docs moves the branch but starts no run.
 on:
   workflow_run:
     workflows: [iPhone app]
@@ -24,7 +24,6 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       RUN: ${{ github.event.workflow_run.id }}
-      SHA: ${{ github.event.workflow_run.head_sha }}
       BRANCH: ${{ github.event.workflow_run.head_branch }}
       HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
     steps:
@@ -38,9 +37,10 @@ jobs:
               echo "Attempt $attempt ended $conclusion with every job on a runner: nothing to retry."
               exit 0
             fi
-            head=$(gh api "repos/$HEAD_REPO/branches/$BRANCH" --jq .commit.sha 2>/dev/null || true)
-            if [ "$head" != "$SHA" ]; then
-              echo "$BRANCH has moved on from $SHA: no retry."
+            newest=$(gh api -X GET "repos/$GH_REPO/actions/workflows/ios.yml/runs" -f branch="$BRANCH" \
+              --jq 'first(.workflow_runs[] | select(.head_repository.full_name == env.HEAD_REPO)).id')
+            if [ "$newest" != "$RUN" ] || ! gh api "repos/$HEAD_REPO/branches/$BRANCH" > /dev/null 2>&1; then
+              echo "$BRANCH has a newer run or is gone: no retry."
               exit 0
             fi
             echo "Attempt $attempt got no runner: re-run $try of 3."

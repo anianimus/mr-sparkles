@@ -14,7 +14,7 @@ The demo keeps its own records, apart from real walks, and keeps the screen on w
 Real walks recorded in a browser before it became the demo stay in that browser's storage, and the app no longer shows them.
 In the demo, `__sparkles.look(90)` in the console turns the beam east as a compass would, and `look(null)` turns it back to the way you walk.
 
-Every push to `main` builds the app and deploys it to **https://anianimus.github.io/mr-sparkles/** as the public demo (`.github/workflows/pages.yml`).
+Every push to `main` that changes more than docs builds the app and deploys it to **https://anianimus.github.io/mr-sparkles/** as the public demo (`.github/workflows/pages.yml`).
 In the repository's *Settings → Pages*, set *Source* to **GitHub Actions** once.
 
 ## The website
@@ -61,12 +61,12 @@ During a walk iOS shows a blue location pill in the status bar: that is the walk
 An app signed with a free Apple Account stops opening after 7 days; press Run again, and your streets stay on the phone.
 
 After changing the web code, run `npm run ios:sync` (build and copy) before running from Xcode again.
-CI builds the iPhone app on every pull request, and uploads `main` to TestFlight on every push (`.github/workflows/ios.yml`, ADR 0016).
+CI builds the iPhone app on every pull request, and uploads `main` to TestFlight on every push (`.github/workflows/ios.yml`); a change to the docs alone skips both (ADR 0016).
 A run that GitHub cancels because no Mac runner was free runs again by itself (`.github/workflows/ios-retry.yml`, ADR 0031).
 
 ### Upload to TestFlight
 
-Every push to `main` uploads a build from CI (ADR 0016).
+Every push to `main` that changes more than docs uploads a build from CI (ADR 0016).
 This needs a paid Apple Developer Program membership.
 The first time, on the web:
 

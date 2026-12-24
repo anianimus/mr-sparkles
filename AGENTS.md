@@ -87,7 +87,7 @@ A change that makes or reverses a decision edits its section first, with the `ad
 - `npm test`, `npm run typecheck`, and `npm run build`, which does both and builds `dist/`.
 - `npm run ios` builds and opens Xcode, `npm run ios:sync` only builds and copies.
   `xcodebuild` resolves Swift packages in a sandbox of its own, so run it outside any other.
-- Every push to `main` ships: to TestFlight and to GitHub Pages.
+- Every push to `main` that changes more than docs ships: to TestFlight and to GitHub Pages.
 - Commit subjects and pull request titles are plain imperative sentences that say what changes for the walker, as `git log` shows.
 
 ## Code: lazy senior developer
